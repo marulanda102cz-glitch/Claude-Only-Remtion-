@@ -7,7 +7,7 @@ import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
  *
  * Blanco relleno = está. Solo contorno blanco = se fue, o ahí se pierde.
  */
-export const RED = "#E10600";
+export const RED = "#B00500";
 export const WHITE = "#FFFFFF";
 
 const anton = loadAnton("normal", { weights: ["400"], subsets: ["latin"] });
