@@ -6,6 +6,8 @@ import { SANS } from "./fuente";
 /** Palabra por palabra: la que suena va en rojo. Va dentro de la <Sequence> de su escena. */
 export const Subtitulos: React.FC<{ id: number }> = ({ id }) => {
   const frame = useCurrentFrame();
+  // En la escena 1 el primer bloque ya es el título grande.
+  if (id === 1 && frame < frameDe(1, ESCENAS[0].subtitulos[1][0][1])) return null;
   const bloques = ESCENAS[id - 1].subtitulos;
   const actual = bloques.filter((b, i) => i === 0 || frame >= frameDe(id, b[0][1])).pop();
   if (!actual) return null;

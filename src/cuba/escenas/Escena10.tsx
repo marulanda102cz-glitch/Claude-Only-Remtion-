@@ -1,6 +1,7 @@
 import { useCurrentFrame } from "remotion";
 import { COLOR, TEXTO, frameDe } from "../../data/guion";
-import { glide, ramp } from "../kit/anim";
+import { Calendario, Distinto, Icono } from "../iconos";
+import { glide, solid } from "../kit/anim";
 import { LUGARES } from "../mapas";
 import { Mapa, Punto, Texto, enPantalla, viaje, type Camara } from "../piezas";
 
@@ -17,26 +18,30 @@ export const Escena10: React.FC = () => {
   const camara = viaje(ida, AMBAS, glide(f, [junta - 4, junta + 32]));
   const [cx, cy] = enPantalla(LUGARES.caracas, camara);
   const [hx, hy] = enPantalla(LUGARES.habana, camara);
-  const vHoy = ramp(f, [hoy, hoy + 8]);
+  const vHoy = solid(f, [hoy - 2, hoy + 12]);
+  const vEnero = solid(f, [-2, 14]);
   return (
     <>
       <Mapa camara={camara} />
       <Punto en={[cx, cy]} color={COLOR.texto} r={18} />
-      <Texto x={cx} y={cy - 110} size={84}>
-        {TEXTO.enero}
-      </Texto>
+      <g transform={`translate(${cx} ${cy - 175 - (1 - vEnero) * 900})`}>
+        <Calendario mes={TEXTO.enero} color={COLOR.linea} />
+      </g>
       <Texto x={cx} y={cy - 48} size={52} peso={600}>
         {TEXTO.caracas}
       </Texto>
-      <g opacity={vHoy}>
+      <g opacity={Math.min(1, vHoy * 2)}>
         <Punto en={[hx, hy]} r={18} />
-        <Texto x={hx} y={hy - 110} size={84}>
-          {TEXTO.hoy}
-        </Texto>
+        <g transform={`translate(${hx} ${hy - 175 - (1 - vHoy) * 900})`}>
+          <Calendario mes={TEXTO.hoy} color={COLOR.acento} />
+        </g>
         <Texto x={hx} y={hy - 48} size={52} peso={600}>
           {TEXTO.habana}
         </Texto>
       </g>
+      <Icono x={540} y={745} desde={frameDe(10, 37.92)}>
+        <Distinto tacha={frameDe(10, 38.64)} />
+      </Icono>
     </>
   );
 };

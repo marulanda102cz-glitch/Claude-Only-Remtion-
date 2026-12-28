@@ -13,8 +13,8 @@ export const COLOR = {
   linea: "#4A5766",
 } as const;
 
-export const PIE = "Información al 28/12/2026, 05:40 (Colombia)";
-export const FUENTES = ["CBS News", "CNBC", "AFP", "NBC News"];
+export const PIE = "Información al 28/12/2026, 05:54 (Colombia)";
+export const FUENTES = ["CBS News", "CNBC", "AFP", "NBC News", "Cancillería de Cuba"];
 
 export type Escena = {
   id: number;
@@ -29,7 +29,7 @@ export type Escena = {
 export const ESCENAS: Escena[] = [
   {
     id: 1,
-    dur: 102,
+    dur: 120,
     voz: { de: 0, a: 3.0, entra: 0 },
     subtitulos: [
       [["Bombardearon", 0], ["Cuba.", 0.8]],
@@ -38,7 +38,7 @@ export const ESCENAS: Escena[] = [
   },
   {
     id: 2,
-    dur: 150,
+    dur: 170,
     voz: { de: 3.02, a: 7.75, entra: 0.1 },
     subtitulos: [
       [["Estados", 3.12], ["Unidos", 4.0], ["atacó", 4.4]],
@@ -130,7 +130,7 @@ export const ESCENAS: Escena[] = [
   },
   {
     id: 11,
-    dur: 204,
+    dur: 186,
     voz: { de: 40.42, a: 44.45, entra: 0.1 },
     subtitulos: [
       [["¿Esto", 40.52], ["acaba", 41.12]],
@@ -153,6 +153,7 @@ export const frameDe = (id: number, segundo: number) => {
 
 /** Textos que se ven en pantalla, aparte de los subtítulos. */
 export const TEXTO = {
+  titulo: ["Bombardearon", "Cuba"],
   fecha: "28 DIC 2026",
   habana: "La Habana",
   washington: "Washington",
@@ -164,8 +165,9 @@ export const TEXTO = {
   drones: "Drones de ataque",
   versionWashington: "Washington dice",
   versionCuba: "Cuba dice",
-  ataque: "Drones de ataque",
-  agresion: "Agresión",
+  /** Resumen de cada versión, no citas textuales de Washington. */
+  ataque: ["Drones", "de ataque"],
+  agresion: ["Agresión", "injustificada"],
   hastaSeis: "Hasta seis",
   sinCifra: ["Sin cifra", "oficial"],
   siResponde: ["Si Cuba", "responde..."],

@@ -56,3 +56,11 @@ export const pulse = (frame: number, from: number, every = 26, amount = 0.07) =>
 export const breathAt = (frame: number, seed = 0) => Math.sin((frame / FPS) * Math.PI * 0.75 + seed);
 
 export const mix = (a: number, b: number, p: number) => a + (b - a) * p;
+
+/** Temblor de cámara: fuerte en `at` y se apaga en `dur` frames. Devuelve el transform de un <g>. */
+export const sacude = (frame: number, at: number, dur = 24, fuerza = 26) => {
+  const t = frame - at;
+  if (t < 0 || t >= dur) return "";
+  const a = fuerza * (1 - t / dur) ** 2;
+  return `translate(${Math.sin(t * 2.6 + 1) * a} ${Math.cos(t * 3.3) * a}) rotate(${Math.sin(t * 2.1) * a * 0.03} 540 745)`;
+};

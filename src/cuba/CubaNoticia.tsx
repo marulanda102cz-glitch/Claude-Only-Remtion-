@@ -4,6 +4,7 @@ import { AbsoluteFill, Sequence, staticFile, useDelayRender } from "remotion";
 import { ALTO, ANCHO, COLOR, ESCENAS, INICIO } from "../data/guion";
 import { Pie, Subtitulos } from "./Subtitulos";
 import { Escena01 } from "./escenas/Escena01";
+import { Portada } from "./escenas/Portada";
 import { Escena02 } from "./escenas/Escena02";
 import { Escena03 } from "./escenas/Escena03";
 import { Escena04 } from "./escenas/Escena04";
@@ -34,16 +35,15 @@ export const CubaNoticia: React.FC = () => {
             <svg width={ANCHO} height={ALTO} viewBox={`0 0 ${ANCHO} ${ALTO}`}>
               <Visual />
             </svg>
-            <AbsoluteFill
-              style={{ background: `linear-gradient(transparent 1222px, ${COLOR.fondo} 1262px)` }}
-            />
+            <AbsoluteFill style={{ background: `linear-gradient(transparent 1222px, ${COLOR.fondo} 1262px)` }} />
+            {e.id === 1 ? <Portada /> : null}
             <Subtitulos id={e.id} />
           </Sequence>
         );
       })}
       <Pie />
-      <Audio name="Voz" src={staticFile("cuba/voz.mp3")} />
-      <Audio name="Música" src={staticFile("cuba/musica.mp3")} volume={0.25} />
+      <Audio name="Voz" src={staticFile("cuba/voz.mp3")} volume={0.85} />
+      <Audio name="Música" src={staticFile("cuba/musica.mp3")} volume={0.22} />
     </AbsoluteFill>
   );
 };

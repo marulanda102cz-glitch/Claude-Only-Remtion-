@@ -1,22 +1,22 @@
 import { useCurrentFrame } from "remotion";
 import { COLOR } from "../../data/guion";
-import { solid } from "../kit/anim";
-import { CX, CY, Puerto, Texto } from "../piezas";
+import { CX, Entra, Puerto, Punto, Texto, enPuerto } from "../piezas";
+import { BLANCO } from "./Escena02";
 
-/** El signo entra y se queda quieto: es la pausa del video. */
+/** El signo cae desde arriba y se queda quieto: es la pausa del video. */
 export const Escena03: React.FC = () => {
-  const f = useCurrentFrame();
-  const p = solid(f, [0, 14]);
+  const zoom = 1.05 + useCurrentFrame() * 0.0005;
   return (
     <>
       <g opacity={0.6}>
-        <Puerto zoom={1.15 + f * 0.0005} />
+        <Puerto zoom={zoom} />
       </g>
-      <g transform={`translate(${CX} ${CY}) scale(${0.8 + 0.2 * p})`} opacity={p}>
-        <Texto x={0} y={230} size={640} peso={900} color={COLOR.acento}>
+      <Punto en={enPuerto(BLANCO, zoom)} r={26} />
+      <Entra desde={0} lado="arriba" dur={9}>
+        <Texto x={CX} y={1000} size={700} peso={900} color={COLOR.acento}>
           ?
         </Texto>
-      </g>
+      </Entra>
     </>
   );
 };

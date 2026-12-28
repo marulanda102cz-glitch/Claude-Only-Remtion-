@@ -1,5 +1,7 @@
 import { useCurrentFrame } from "remotion";
 import { COLOR, ESCENAS, TEXTO } from "../../data/guion";
+import { Icono, Sonido } from "../iconos";
+import { sacude } from "../kit/anim";
 import { LUGARES } from "../mapas";
 import { CX, Mapa, Punto, Texto, enPantalla, viaje } from "../piezas";
 
@@ -11,7 +13,7 @@ export const Escena06: React.FC = () => {
   const [x, y] = enPantalla(LUGARES.habana, camara);
   const seis = [0, 1, 2, 3, 4, 5];
   return (
-    <>
+    <g transform={seis.map((i) => sacude(f, 6 + i * CADA, 9, 7)).join(" ")}>
       <Mapa camara={camara} />
       {seis.map((i) => {
         const p = (f - 6 - i * CADA) / 42;
@@ -20,7 +22,10 @@ export const Escena06: React.FC = () => {
         ) : null;
       })}
       <Punto en={[x, y]} r={20} />
-      <Texto y={350} size={110}>
+      <Icono x={215} y={315} desde={0} escala={1.15}>
+        <Sonido />
+      </Icono>
+      <Texto x={580} y={350} size={110}>
         {TEXTO.hastaSeis}
       </Texto>
       {seis.map((i) => (
@@ -34,6 +39,6 @@ export const Escena06: React.FC = () => {
           strokeWidth={4}
         />
       ))}
-    </>
+    </g>
   );
 };
