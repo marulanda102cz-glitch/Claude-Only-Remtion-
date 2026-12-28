@@ -1,0 +1,14 @@
+{
+  "duracion": 20,
+  "salida": "public/balde/voz.mp3",
+  "voz": "Andrés Vargas (2u74tRTxgueHr7BSFG8j), eleven_v4, flujo tIq9wnFXv7jiUO4Ne7cb",
+  "tomas": { "original": "assets/balde/voz-original.mp3" },
+  "cortes": [
+    { "toma": "original", "de": 0.0, "a": 2.35, "en": 0.0, "texto": "¿Cuántos clientes no volvieron este mes?" },
+    { "toma": "original", "de": 2.76, "a": 6.4, "en": 2.9, "texto": "Este balde es tu negocio. El agua, tus clientes." },
+    { "toma": "original", "de": 6.84, "a": 9.35, "en": 6.94, "texto": "Le echas más agua, pero el nivel no sube." },
+    { "toma": "original", "de": 9.88, "a": 12.3, "en": 10.15, "texto": "Traer más clientes no tapa el hueco." },
+    { "toma": "original", "de": 12.7, "a": 16.35, "en": 12.95, "ganancia": 0.5, "texto": "En MJS buscamos dónde está y te mostramos la prueba." },
+    { "toma": "original", "de": 16.78, "a": 18.95, "en": 17.05, "ganancia": 2, "texto": "Escríbenos qué le pasa a tu negocio." }
+  ]
+}

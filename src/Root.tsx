@@ -1,5 +1,7 @@
 import { Composition } from "remotion";
 import { MyComposition } from "./Composition";
+import { Balde } from "./balde/Balde";
+import { DURATION as BALDE_FRAMES } from "./balde/timing";
 import { MSJPromo, calculateMSJMetadata } from "./msj-promo/MSJPromo";
 import * as msj from "./msj-promo/timing";
 import { FPS, HEIGHT, WIDTH } from "./promo/config";
@@ -25,6 +27,15 @@ export const RemotionRoot: React.FC = () => {
         height={msj.HEIGHT}
         defaultProps={{ hasVoice: false }}
         calculateMetadata={calculateMSJMetadata}
+      />
+      <Composition
+        id="Balde"
+        component={Balde}
+        durationInFrames={BALDE_FRAMES}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ voz: true, ambiente: true }}
       />
       <MyComposition />
     </>
