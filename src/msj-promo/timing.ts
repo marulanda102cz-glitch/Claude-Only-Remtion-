@@ -25,10 +25,12 @@ export const SCENES: Record<SceneId, readonly [number, number]> = {
 
 /**
  * Cómo se reparte la toma original dentro del video, en segundos:
- * [desde, hasta] en el original y `at` en el video. Después de cambiarlo hay que
- * ejecutar `node scripts/build-msj-voice.mjs`.
+ * [desde, hasta] en el original y `at` en el video. Las frases con el nombre salen de
+ * otra toma (`take: "mjs"`, dicho "em-yi-es"), con `gain` en dB para igualar el volumen.
+ * Después de cambiarlo hay que ejecutar `node scripts/build-msj-voice.mjs`.
  */
-export const VOICE_CUTS: { src: [number, number]; at: number }[] = [
+export type VoiceCut = { src: [number, number]; at: number; take?: "mjs"; gain?: number };
+export const VOICE_CUTS: VoiceCut[] = [
   { src: [0.0, 2.62], at: 0.0 }, // Julián almorzaba aquí todos los días.
   { src: [3.12, 4.86], at: 2.68 }, // Un martes no volvió.
   { src: [5.64, 8.18], at: 4.64 }, // Doña Marta lo notó un mes después.
@@ -37,9 +39,11 @@ export const VOICE_CUTS: { src: [number, number]; at: number }[] = [
   { src: [12.34, 13.45], at: 10.74 }, // Bajó precios.
   { src: [13.93, 16.95], at: 11.93 }, // Llegó gente nueva, pero tampoco se quedó.
   { src: [17.46, 23.45], at: 15.0 }, // ¿Qué pasó ese martes? ...
-  { src: [24.24, 31.4], at: 21.95 }, // En MSJ buscamos ese momento. ...
+  { take: "mjs", src: [0, 2.6], at: 21.97, gain: -3.5 }, // En MJS buscamos ese momento.
+  { src: [26.86, 31.4], at: 24.57 }, // Revisamos cómo llegan tus clientes, ...
   { src: [31.48, 36.6], at: 30.95 }, // Lo corregimos contigo. ...
-  { src: [36.68, 41.6], at: 37.95 }, // Somos MSJ. ...
+  { take: "mjs", src: [8.1, 9.8], at: 38.0, gain: -2.1 }, // Somos MJS.
+  { src: [38.46, 41.6], at: 39.73 }, // Que tus clientes lleguen y se queden. Síguenos.
 ];
 
 /** Ventana [inicio, fin] de cada transformación del objeto protagonista. */
@@ -165,8 +169,8 @@ export const SUBTITLES: { from: number; to: number; lines: string[] }[] = [
   { from: 517, to: 544, lines: ["Julián esperó"] },
   { from: 544, to: 590, lines: ["veinte minutos."] },
   { from: 590, to: 662, lines: ["Nadie se le", "acercó."] },
-  { from: 662, to: 691, lines: ["En MSJ"] },
-  { from: 691, to: 737, lines: ["buscamos", "ese momento."] },
+  { from: 662, to: 686, lines: ["En MJS"] },
+  { from: 686, to: 737, lines: ["buscamos", "ese momento."] },
   { from: 737, to: 768, lines: ["Revisamos cómo"] },
   { from: 768, to: 801, lines: ["llegan", "tus clientes,"] },
   { from: 801, to: 835, lines: ["cómo los", "atiendes"] },
@@ -176,7 +180,7 @@ export const SUBTITLES: { from: number; to: number; lines: string[] }[] = [
   { from: 1001, to: 1025, lines: ["la estrategia,"] },
   { from: 1025, to: 1047, lines: ["los videos"] },
   { from: 1047, to: 1140, lines: ["y la marca."] },
-  { from: 1140, to: 1192, lines: ["Somos MSJ."] },
+  { from: 1140, to: 1192, lines: ["Somos MJS."] },
   { from: 1192, to: 1231, lines: ["Que tus", "clientes lleguen"] },
   { from: 1231, to: 1251, lines: ["y se queden."] },
 ];

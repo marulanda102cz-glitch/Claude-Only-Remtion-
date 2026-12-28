@@ -12,8 +12,8 @@ import { MORPH, S7, WIDTH } from "../timing";
 /** Se para delante de la silla, da la vuelta y se sienta. */
 const FRONT = 158 * CHAIR.s;
 const START = -190;
-/** Sobre la J, con los pies en la S. */
-const ON_LOGO = { x: LOGO.x + 280, y: LOGO.y - LOGO.cap };
+/** Sobre la S, con los pies en la J. */
+const ON_LOGO = { x: LOGO.x + 250, y: LOGO.y - LOGO.cap };
 
 const onLogo = (frame: number): Pose => ({
   hipY: 34,
@@ -21,8 +21,8 @@ const onLogo = (frame: number): Pose => ({
   headTilt: 4 + breathAt(frame) * 1.4,
   near: { x: 128, y: -110 },
   far: { x: 150, y: -112 },
-  nearFoot: { x: 226, y: -22 },
-  farFoot: { x: 272, y: -22 },
+  nearFoot: { x: 150, y: -22 },
+  farFoot: { x: 156, y: -22 },
   breath: breathAt(frame),
 });
 

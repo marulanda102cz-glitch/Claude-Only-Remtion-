@@ -79,17 +79,25 @@ const spine = ([a, b]: Sides, n: number) => {
   };
 };
 
+/** Suma vueltas completas para que cada tramo gire lo menos posible. */
+const nearest = (angles: number[], to: number[]) => {
+  const gap = angles.reduce((sum, a, i) => sum + a - to[i], 0) / angles.length;
+  const turns = Math.round(gap / (Math.PI * 2)) * Math.PI * 2;
+  return angles.map((a) => a - turns);
+};
+
 /**
  * Dobla una pieza hasta otra girando cada tramo, como un alambre. Para giros en U,
  * donde ir en línea recta de punto a punto cruzaría los dos lados. `clearance` la
- * aparta hacia la derecha a mitad de camino para no tocar a su vecina.
+ * aparta hacia la derecha por el camino, sobre todo al final, para no tocar a su vecina.
  */
 export const bend = (from: Sides, to: Sides, clearance = 0, n = 90) => {
   const f = spine(from, n);
-  const t = spine(to, n);
+  const end = spine(to, n);
+  const t = { ...end, heading: nearest(end.heading, f.heading), across: nearest(end.across, f.across) };
   return (p: number) => {
     const at = (a: number, b: number) => a + (b - a) * p;
-    let x = at(f.start[0], t.start[0]) + Math.sin(p * Math.PI) * clearance;
+    let x = at(f.start[0], t.start[0]) + Math.sin(p * p * Math.PI) * clearance;
     let y = at(f.start[1], t.start[1]);
     const left: [number, number][] = [];
     const right: [number, number][] = [];

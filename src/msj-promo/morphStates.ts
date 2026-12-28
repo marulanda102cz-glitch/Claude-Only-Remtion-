@@ -153,15 +153,18 @@ const BARS_TO_CHAIR = [
 ];
 const CHAIR_PARTS = [LEG, SEAT, BACK_LEG, BACK].map(({ a, b }) => ribbon(a, b));
 
-/** Para el logo, respaldo y pata de atrás son una sola pieza: la que se dobla en J. */
+/** Para el logo, respaldo y pata de atrás son una sola pieza: la que se dobla en S. */
 const BACK_AND_LEG: [Pt[], Pt[]] = [
   [...BACK.a, BACK_LEG.a[1]],
   [...BACK.b, BACK_LEG.b[1]],
 ];
+/** El asiento se dobla en J: su cara de abajo es el lado de afuera de la letra. */
+const SEAT_TO_J: [Pt[], Pt[]] = [SEAT.b, SEAT.a];
+const BACK_TO_S: [Pt[], Pt[]] = [BACK_AND_LEG[1], BACK_AND_LEG[0]];
 const CHAIR_TO_LOGO = [
   ribbon([LEG.a[1], LEG.b[1]], [LEG.a[0], LEG.b[0]]),
-  ribbon(SEAT.a, SEAT.b),
-  ribbon(BACK_AND_LEG[0], BACK_AND_LEG[1]),
+  ribbon(SEAT_TO_J[0], SEAT_TO_J[1]),
+  ribbon(BACK_TO_S[0], BACK_TO_S[1]),
 ];
 const LOGO_SIDES = LETTERS.map(({ x, sides }) => {
   const k = LOGO.cap / CAP;
@@ -324,7 +327,7 @@ export const MORPH_STATES: MorphState[] = [
     id: "logo",
     scene: "s7",
     from: CHAIR_TO_LOGO,
-    bends: { 2: bend(BACK_AND_LEG, LOGO_SIDES[2], 74) },
+    bends: { 1: bend(SEAT_TO_J, LOGO_SIDES[1], 105), 2: bend(BACK_TO_S, LOGO_SIDES[2], 165) },
     parts: LOGO_PARTS,
     x: LOGO.x,
     y: LOGO.y,
