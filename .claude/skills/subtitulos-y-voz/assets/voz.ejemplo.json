@@ -1,0 +1,12 @@
+{
+  "duracion": 45,
+  "salida": "public/voz.mp3",
+  "tomas": {
+    "original": "assets/voz/original.mp3",
+    "nombre": "assets/voz/nombre.mp3"
+  },
+  "cortes": [
+    { "toma": "original", "de": 0.0, "a": 2.62, "en": 0.0, "texto": "Primera frase." },
+    { "toma": "nombre", "de": 0.0, "a": 2.6, "en": 3.1, "ganancia": -3.5, "texto": "Frase regrabada, con el volumen igualado." }
+  ]
+}
