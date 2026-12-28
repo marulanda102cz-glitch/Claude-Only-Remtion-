@@ -13,7 +13,7 @@ export const COLOR = {
   linea: "#4A5766",
 } as const;
 
-export const PIE = "Información al 28/12/2026, 05:34 (Colombia)";
+export const PIE = "Información al 28/12/2026, 05:40 (Colombia)";
 export const FUENTES = ["CBS News", "CNBC", "AFP", "NBC News"];
 
 export type Escena = {
