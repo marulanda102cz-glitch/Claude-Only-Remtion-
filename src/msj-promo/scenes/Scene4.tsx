@@ -1,13 +1,13 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { EASE_IN, mix, ramp, solid } from "../anim";
+import { mix, ramp, solid } from "../anim";
 import { Julian } from "../characters/Julian";
 import { MartaBack } from "../characters/Marta";
 import { breathAt, mixPose, seated, standing, walking, type Pose } from "../characters/Person";
 import { Silhouette } from "../characters/rig";
 import { Chair } from "../props/Chair";
 import { Table } from "../props/Table";
-import { S4, WIDTH } from "../timing";
+import { S4 } from "../timing";
 
 const FLOOR = 1610;
 const SCALE = 0.66;
@@ -57,13 +57,10 @@ const JulianWaits: React.FC = () => {
 
 export const Scene4: React.FC = () => {
   const frame = useCurrentFrame();
-  if (frame < S4.pan[0] || frame > S4.floorOut[1]) return null;
-  const pan = (1 - solid(frame, S4.pan)) * WIDTH * 1.1;
-  const drop = ramp(frame, S4.floorOut, EASE_IN) * 1000;
   // Marta no para de trabajar: por eso no lo ve.
   const work = Math.sin(frame * 0.3);
   return (
-    <g transform={`translate(${pan} ${drop})`}>
+    <g>
       <JulianWaits />
       <g transform={`translate(${846 + work * 3} ${FLOOR}) scale(0.72)`}>
         <MartaBack

@@ -1,7 +1,7 @@
 import { interpolatePath } from "@remotion/paths";
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { EASE_IN, EASE_OUT, mix, ramp, solid } from "./anim";
+import { EASE_OUT, mix, ramp, solid } from "./anim";
 import { CLOCK, EMPTY, MORPH_STATES, ROUTE } from "./morphStates";
 import { ObjectDetails, minuteAngle } from "./ObjectDetails";
 import { RED, WHITE } from "./theme";
@@ -35,7 +35,7 @@ export const objectAt = (frame: number) => {
             return to.bends?.[k]?.(shape) ?? interpolatePath(shape, start[k], d);
           }),
     x: mix(left + from.x, home + to.x, p),
-    y: mix(from.y, to.y, p),
+    y: mix(from.y, to.y, p) - (to.lift ?? 0) * Math.sin(Math.min(1, p) * Math.PI),
     scale: mix(from.scale, to.scale, p),
     rotation: mix(from.rotation, to.rotation, p),
   };
@@ -43,21 +43,22 @@ export const objectAt = (frame: number) => {
 
 /** "Espera" crece y late mientras está vacía. */
 const alarm = (frame: number) => {
-  const on = solid(frame, S5.red) * (1 - ramp(frame, S6.white));
-  return 1 + on * (0.34 + Math.sin(((frame - S5.red[1]) / 26) * Math.PI * 2) * 0.07);
+  const on = solid(frame, S5.empty) * (1 - ramp(frame, S6.fill));
+  return 1 + on * (0.34 + Math.sin(((frame - S5.empty[1]) / 26) * Math.PI * 2) * 0.07);
 };
 
 /**
  * El minutero. Dentro de la esfera es rojo; al estirarse sale del objeto y sigue en
- * blanco hasta tocar los otros tres puntos: esa es la ruta de la escena 5.
+ * blanco hasta tocar los otros tres puntos: esa es la ruta de la escena 5, y ahí se
+ * queda cuando "Espera" sigue su camino.
  */
-const Hand: React.FC<{ frame: number; x: number; y: number; layer: "route" | "dial" }> = ({ frame, x, y, layer }) => {
-  if (frame < S4.dialIn || frame > S5.out[1]) return null;
+const Hand: React.FC<{ frame: number; layer: "route" | "dial" }> = ({ frame, layer }) => {
+  if (frame < S4.dialIn || frame > MORPH.pointToTray[1]) return null;
+  const { x, y } = objectAt(Math.min(frame, MORPH.pointToTray[0] - 1));
   const grow = ramp(frame, [S4.dialIn, S4.dialIn + 8], EASE_OUT);
-  const p = Math.min(1, solid(frame, MORPH.clockToPoint));
-  const back = 1 - ramp(frame, S5.out, EASE_IN);
-  const tip = mix(CLOCK.hand * grow, ROUTE.y[2] - ROUTE.y[0], p) * back;
-  const tail = mix(CLOCK.tail * grow, ROUTE.y[3] - ROUTE.y[2], p) * back;
+  const p = glide(frame, MORPH.clockToPoint);
+  const tip = mix(CLOCK.hand * grow, ROUTE.y[2] - ROUTE.y[0], p);
+  const tail = mix(CLOCK.tail * grow, ROUTE.y[3] - ROUTE.y[2], p);
   const line = (
     <path
       d={`M 0 ${tail} L 0 ${-tip}`}
@@ -91,7 +92,7 @@ export const MorphObject: React.FC = () => {
   const hollow = ramp(frame, EMPTY.window) * (1 - ramp(frame, EMPTY.refill));
   return (
     <>
-      <Hand frame={frame} x={o.x} y={o.y} layer="route" />
+      <Hand frame={frame} layer="route" />
       <g transform={place}>
         {/* Borde rojo que lo separa de cualquier forma blanca que cruce */}
         {o.d.map((d, i) => (
@@ -110,7 +111,7 @@ export const MorphObject: React.FC = () => {
         {hollow > 0 ? <circle r={(ROUTE.r - EMPTY.wall) * hollow} fill={RED} /> : null}
         <ObjectDetails frame={frame} />
       </g>
-      <Hand frame={frame} x={o.x} y={o.y} layer="dial" />
+      <Hand frame={frame} layer="dial" />
     </>
   );
 };

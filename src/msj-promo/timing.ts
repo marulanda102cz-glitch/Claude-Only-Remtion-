@@ -49,17 +49,18 @@ export const MORPH = {
   /** La pantalla se cierra sobre el plato: así el plato pasa a ser el objeto. */
   screenToPlate: [288, 306],
   plateToStamp: [306, 324],
-  stampToClock: [432, 450],
+  stampToClock: [430, 450],
   /** La esfera se encoge a un punto y el minutero se estira: es la ruta. */
-  clockToPoint: [642, 660],
-  /** Pasa el 930 porque el punto primero tiene que ponerse blanco. */
-  pointToTray: [942, 958],
-  trayServed: [963, 979],
-  trayToTarget: [987, 1003],
-  targetToPlay: [1020, 1035],
-  playToSeal: [1046, 1061],
-  sealToBars: [1084, 1100],
-  barsToChair: [1120, 1139],
+  clockToPoint: [638, 660],
+  /** Pasa el 930 porque el punto primero tiene que llenarse. */
+  pointToTray: [938, 958],
+  /** No es una transformación: Marta deja la bandeja en la mesa. */
+  trayServed: [960, 975],
+  trayToTarget: [981, 999],
+  targetToPlay: [1016, 1034],
+  playToSeal: [1043, 1061],
+  sealToBars: [1078, 1096],
+  barsToChair: [1116, 1138],
   chairToLogo: [1246, 1264],
 } as const;
 
@@ -92,12 +93,10 @@ export const S3 = {
   /** Frame en que cada cliente nuevo sale de detrás de la primera puerta. */
   walkers: [342, 354, 366, 379, 392],
   walkFrames: 62,
-  stampTextOut: [426, 432],
+  stampTextOut: [424, 430],
 } as const;
 
 export const S4 = {
-  /** La cámara sigue al último cliente hacia la derecha y encuentra a Julián. */
-  pan: [434, 453],
   dialIn: 449,
   /** El minutero avanza 20 minutos: de 12:40 a 1:00. */
   tick: [517, 584],
@@ -106,14 +105,12 @@ export const S4 = {
   standUp: [594, 604],
   turn: [604, 609],
   walkOut: [606, 634],
-  dialOut: [635, 642],
-  floorOut: [638, 652],
+  dialOut: [631, 638],
 } as const;
 
 export const S5 = {
-  /** Llega, Pide, Espera, Paga. */
-  pointsIn: [659, 657, 660, 659],
-  labelsIn: [662, 666, 670, 674],
+  /** La línea toca los otros tres puntos. */
+  connect: 658,
   lightIn: 688,
   /** Primera pasada, buscando: baja hasta "Paga" y vuelve. */
   searchDown: [696, 714],
@@ -122,32 +119,29 @@ export const S5 = {
   arrive: 766,
   toPide: [800, 815],
   toEspera: [835, 853],
-  red: [853, 864],
-  out: [932, 944],
+  /** "Espera" se vacía. */
+  empty: [853, 864],
 } as const;
 
 export const S6 = {
-  /** "Espera" pasa de rojo a blanco. */
-  white: [930, 941],
-  peopleIn: [941, 959],
+  /** "Espera" se vuelve a llenar. */
+  fill: [928, 938],
   bowlIn: 955,
-  handUp: [948, 957],
-  handDown: [972, 982],
-  floorOut: [985, 999],
-  targetIn: 1000,
-  targetOut: [1014, 1020],
-  playIn: 1032,
-  playOut: [1041, 1046],
+  handUp: [948, 958],
+  handDown: [969, 979],
+  floorOut: [980, 994],
+  targetIn: 996,
+  targetOut: [1010, 1016],
+  playIn: 1031,
+  playOut: [1038, 1043],
   sealIn: 1058,
-  sealOut: [1078, 1084],
+  sealOut: [1072, 1078],
 } as const;
 
 export const S7 = {
-  labelIn: 1140,
   walkIn: [1141, 1194],
   turn: [1194, 1200],
   sit: [1198, 1212],
-  red: [1230, 1243],
   taglineIn: 1258,
   followIn: 1264,
 } as const;

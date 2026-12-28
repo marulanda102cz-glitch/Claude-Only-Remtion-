@@ -7,7 +7,7 @@ import { Scene1 } from "./scenes/Scene1";
 import { Scene2 } from "./scenes/Scene2";
 import { Scene3 } from "./scenes/Scene3";
 import { Scene4 } from "./scenes/Scene4";
-import { Scene5 } from "./scenes/Scene5";
+import { RouteLight, Scene5 } from "./scenes/Scene5";
 import { Scene6 } from "./scenes/Scene6";
 import { Scene7 } from "./scenes/Scene7";
 import { RED, fontsReady } from "./theme";
@@ -61,6 +61,9 @@ export const MSJPromo: React.FC<MSJPromoProps> = ({ hasVoice }) => {
             <Stage scene="s4">
               <Scene4 />
             </Stage>
+            <Stage scene="s5">
+              <Scene5 />
+            </Stage>
             <Stage scene="s6">
               <Scene6 />
             </Stage>
@@ -68,7 +71,7 @@ export const MSJPromo: React.FC<MSJPromoProps> = ({ hasVoice }) => {
             <MorphObject />
             {/* La luz corre sobre la ruta y Julián se sienta en la silla: van delante. */}
             <Stage scene="s5">
-              <Scene5 />
+              <RouteLight />
             </Stage>
             <Stage scene="s7">
               <Scene7 />

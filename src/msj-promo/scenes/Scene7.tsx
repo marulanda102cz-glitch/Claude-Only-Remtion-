@@ -1,7 +1,7 @@
 import { measureText } from "@remotion/layout-utils";
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { EASE_OUT, mix, ramp, solid } from "../anim";
+import { EASE_OUT, hop, mix, ramp, solid } from "../anim";
 import { Julian } from "../characters/Julian";
 import { breathAt, mixPose, seated, standing, walking, type Pose } from "../characters/Person";
 import { CHAIR, LOGO } from "../morphStates";
@@ -41,7 +41,8 @@ const JulianReturns: React.FC = () => {
   const x = mix(mix(START, spot, walk), CHAIR.x, sit);
   return (
     <g
-      transform={`translate(${mix(x, ON_LOGO.x, rise)} ${mix(CHAIR.y, ON_LOGO.y, rise)}) scale(${CHAIR.s * Math.cos(turn * Math.PI)} ${CHAIR.s})`}
+      // Al sentarse da el rebote de llegada.
+      transform={`translate(${mix(x, ON_LOGO.x, rise)} ${mix(CHAIR.y, ON_LOGO.y, rise)}) ${hop(frame, S7.sit[0] + 1, 26)} scale(${CHAIR.s * Math.cos(turn * Math.PI)} ${CHAIR.s})`}
     >
       <Julian pose={pose} />
     </g>
@@ -78,14 +79,12 @@ const EndLine: React.FC<{ text: string; at: number; y: number; max: number }> = 
 
 /** Va por delante del objeto: Julián se sienta en él y se queda. */
 export const Scene7: React.FC = () => {
-  const frame = useCurrentFrame();
-  if (frame < S7.labelIn) return null;
   return (
     <g>
       <JulianReturns />
       <EndLine text="Que lleguen y se queden." at={S7.taglineIn} y={1330} max={100} />
       <EndLine text="Síguenos" at={S7.followIn} y={1440} max={84} />
-      <Disclaimer id="label7" y={1512} hide={1 - ramp(frame, [S7.labelIn, S7.labelIn + 8], EASE_OUT)} />
+      <Disclaimer id="label7" y={1512} hide={0} />
     </g>
   );
 };

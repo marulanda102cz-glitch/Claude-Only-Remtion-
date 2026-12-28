@@ -16,6 +16,8 @@ export type MorphState = {
   y: number;
   scale: number;
   rotation: number;
+  /** Cuánto sube a mitad de camino, para no taparle la cara a nadie. */
+  lift?: number;
   /** Ventana en la que el objeto anterior se convierte en este. */
   window: readonly [number, number];
 };
@@ -173,7 +175,7 @@ const LOGO_SIDES = LETTERS.map(({ x, sides }) => {
 const LOGO_PARTS = LOGO_SIDES.map(([a, b]) => ribbon(a, b));
 
 /** "Espera" se vacía a solo contorno y vuelve a llenarse, desde el centro. */
-export const EMPTY = { window: S5.red, refill: S6.white, wall: 11 };
+export const EMPTY = { window: S5.empty, refill: S6.fill, wall: 11 };
 
 /** Vida completa del objeto protagonista. Un solo lugar para ajustarla. */
 export const MORPH_STATES: MorphState[] = [
@@ -254,6 +256,7 @@ export const MORPH_STATES: MorphState[] = [
     ...TRAY.carry,
     scale: 1,
     rotation: 0,
+    lift: 270,
     window: MORPH.pointToTray,
   },
   {

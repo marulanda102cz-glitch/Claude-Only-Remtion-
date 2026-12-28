@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { EASE_IN, EASE_OUT, mix, popIn, ramp } from "../anim";
+import { mix, popIn, ramp } from "../anim";
 import { ROUTE } from "../morphStates";
 import { ANTON, RED, WHITE } from "../theme";
 import { S5, S6 } from "../timing";
@@ -13,41 +13,28 @@ const LEFT = ROUTE.x + 92;
 /** "Espera" se vacía a contorno y se vuelve a llenar, de izquierda a derecha. */
 const Label: React.FC<{ i: number }> = ({ i }) => {
   const frame = useCurrentFrame();
-  const show = ramp(frame, [S5.labelsIn[i], S5.labelsIn[i] + 9], EASE_OUT);
-  const hide = ramp(frame, S5.out, EASE_IN);
   const y = ROUTE.y[i];
-  const red = i === ESPERA ? ramp(frame, S5.red) : 0;
-  const white = i === ESPERA ? ramp(frame, S6.white) : 0;
-  const text = (fill: string, stroke = "none") => (
-    <text
-      stroke={stroke}
-      strokeWidth={5}
-      x={LEFT - (1 - show) * 560 - hide * 620}
-      y={y + SIZE * 0.43}
-      fontFamily={ANTON}
-      fontSize={SIZE}
-      fill={fill}
-    >
+  const empty = i === ESPERA ? ramp(frame, S5.empty) : 0;
+  const fill = i === ESPERA ? ramp(frame, S6.fill) : 0;
+  const text = (color: string, stroke = "none") => (
+    <text stroke={stroke} strokeWidth={5} x={LEFT} y={y + SIZE * 0.43} fontFamily={ANTON} fontSize={SIZE} fill={color}>
       {LABELS[i].toUpperCase()}
     </text>
   );
   return (
     <>
-      <clipPath id={`label-${i}`}>
-        <rect x={LEFT - 6} y={y - 90} width={600} height={180} />
-      </clipPath>
-      <clipPath id={`label-red-${i}`}>
-        <rect x={LEFT + 480 * white} y={y - 90} width={Math.max(0, 480 * (red - white))} height={180} />
-      </clipPath>
-      <g clipPath={`url(#label-${i})`}>
-        {text(WHITE)}
-        {red > 0 && white < 1 ? (
-          <g clipPath={`url(#label-red-${i})`}>
+      {text(WHITE)}
+      {empty > 0 && fill < 1 ? (
+        <>
+          <clipPath id="espera-empty">
+            <rect x={LEFT - 6 + 480 * fill} y={y - 90} width={Math.max(0, 480 * (empty - fill))} height={180} />
+          </clipPath>
+          <g clipPath="url(#espera-empty)">
             <rect x={LEFT - 6} y={y - 90} width={600} height={180} fill={RED} />
             {text(RED, WHITE)}
           </g>
-        ) : null}
-      </g>
+        </>
+      ) : null}
     </>
   );
 };
@@ -61,41 +48,39 @@ const lightY = (frame: number) => {
   return mix(pide, espera, ramp(frame, S5.toEspera));
 };
 
-/** Los tres puntos que rodean a "Espera", los nombres y la luz que los recorre. */
+/** Los tres puntos que rodean a "Espera" y los nombres. La línea llega con el objeto. */
 export const Scene5: React.FC = () => {
   const frame = useCurrentFrame();
-  if (frame < S5.pointsIn[1] || frame > S5.out[1]) return null;
-  // Se cierran antes de que la línea termine de recogerse, para no quedar sueltos.
-  const out = 1 - ramp(frame, [S5.out[0], S5.out[0] + 7]);
-  const visited = [S5.arrive, S5.toPide[1] - 2];
-  const light = popIn(frame, S5.lightIn, 8) * (1 - ramp(frame, [S5.red[0], S5.red[0] + 6]));
+  const touched = [S5.arrive, S5.toPide[1] - 2];
+  const bump = (at?: number) => (at === undefined ? 0 : Math.sin(ramp(frame, [at, at + 16]) * Math.PI) * 0.3);
   return (
     <g>
       {LABELS.map((name, i) => (
         <Label key={name} i={i} />
       ))}
-      {ROUTE.y.map((y, i) => {
-        if (i === ESPERA) return null;
-        const s = popIn(frame, S5.pointsIn[i], 9) * out;
-        const bump =
-          visited[i] === undefined ? 0 : Math.sin(ramp(frame, [visited[i], visited[i] + 16]) * Math.PI) * 0.3;
-        return (
-          <g key={y} transform={`translate(${ROUTE.x} ${y}) scale(${s * (1 + bump)})`}>
-            <circle r={ROUTE.r} fill={WHITE} />
-          </g>
-        );
-      })}
-      {light > 0 ? (
-        <circle
-          cx={ROUTE.x}
-          cy={lightY(frame)}
-          r={18 * light * (1 + Math.sin(frame * 0.35) * 0.08)}
-          fill={WHITE}
-          stroke={RED}
-          strokeWidth={9 * light}
-          style={{ paintOrder: "stroke" }}
-        />
-      ) : null}
+      {ROUTE.y.map((y, i) =>
+        i === ESPERA ? null : (
+          <circle key={y} cx={ROUTE.x} cy={y} r={ROUTE.r * (1 + bump(S5.connect) + bump(touched[i]))} fill={WHITE} />
+        ),
+      )}
     </g>
+  );
+};
+
+/** El punto de luz va por delante del objeto. */
+export const RouteLight: React.FC = () => {
+  const frame = useCurrentFrame();
+  const light = popIn(frame, S5.lightIn, 8) * (1 - ramp(frame, [S5.empty[0], S5.empty[0] + 6]));
+  if (light <= 0) return null;
+  return (
+    <circle
+      cx={ROUTE.x}
+      cy={lightY(frame)}
+      r={18 * light * (1 + Math.sin(frame * 0.35) * 0.08)}
+      fill={WHITE}
+      stroke={RED}
+      strokeWidth={9 * light}
+      style={{ paintOrder: "stroke" }}
+    />
   );
 };

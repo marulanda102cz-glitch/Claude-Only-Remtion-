@@ -20,19 +20,18 @@ const MARTA_X = 872;
 /** Esta vez Marta llega cuando el cliente levanta la mano. La bandeja es el objeto. */
 export const Scene6: React.FC = () => {
   const frame = useCurrentFrame();
-  if (frame < S6.peopleIn[0] || frame > S6.floorOut[1]) return null;
-  const arrive = 1 - solid(frame, S6.peopleIn);
+  if (frame > S6.floorOut[1]) return null;
   const drop = ramp(frame, S6.floorOut, EASE_IN) * 1100;
   const object = objectAt(Math.min(frame, MORPH.trayServed[1]));
   const tray = { x: object.x - stageX("s6"), y: object.y };
-  const formed = solid(frame, MORPH.pointToTray);
   const left = ramp(frame, [MORPH.trayServed[1] - 2, MORPH.trayServed[1] + 7]);
   const breath = breathAt(frame, 1);
 
   const up = solid(frame, S6.handUp) * (1 - ramp(frame, S6.handDown));
   const guest = seated(frame, 0.8);
   // La mano de Marta va pegada al borde de la bandeja, en coordenadas de su cadera.
-  const target = formed > 0.6 ? tray : { x: TRAY.carry.x, y: TRAY.carry.y };
+  // Mientras la bandeja viene en camino, la espera con la mano ya puesta.
+  const target = frame < MORPH.pointToTray[1] ? TRAY.carry : tray;
   const hold = {
     x: (MARTA_X - (target.x + TRAY.w / 2 - 26)) / SCALE,
     y: (target.y + 24 - (FLOOR - 330 * SCALE)) / SCALE,
@@ -43,7 +42,7 @@ export const Scene6: React.FC = () => {
   const settle = ramp(frame, [MORPH.trayToTarget[0], MORPH.trayToTarget[0] + 4], EASE_IN) * TRAY.h;
   return (
     <g transform={`translate(0 ${drop})`}>
-      <g transform={`translate(${GUEST_X - arrive * 760} ${FLOOR}) scale(${SCALE})`}>
+      <g transform={`translate(${GUEST_X} ${FLOOR}) scale(${SCALE})`}>
         <Chair />
         <Extra
           pose={{
@@ -55,7 +54,7 @@ export const Scene6: React.FC = () => {
         />
         <Table />
       </g>
-      <g transform={`translate(${MARTA_X + arrive * 620} ${FLOOR}) scale(${-SCALE} ${SCALE})`}>
+      <g transform={`translate(${MARTA_X} ${FLOOR}) scale(${-SCALE} ${SCALE})`}>
         <MartaSide breath={breath} lean={4} headTilt={4 + breath} near={near} far={{ x: near.x - 14, y: near.y + 8 }} />
       </g>
       {bowl > 0 ? (
