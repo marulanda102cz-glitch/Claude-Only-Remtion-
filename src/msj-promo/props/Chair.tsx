@@ -1,9 +1,9 @@
 import React from "react";
-import { BLACK, WHITE } from "../theme";
+import { RED, WHITE } from "../theme";
 
 /** Silla de perfil. Mismo origen que el personaje sentado: el piso, bajo su cadera. */
 export const Chair: React.FC = () => (
-  <g fill={WHITE} stroke={BLACK} strokeWidth={8} style={{ paintOrder: "stroke" }} strokeLinejoin="round">
+  <g fill={WHITE} stroke={RED} strokeWidth={8} style={{ paintOrder: "stroke" }} strokeLinejoin="round">
     <path d="M -160 -470 L -132 -470 L -118 -160 L -146 -160 Z" />
     <path d="M -146 -182 L 92 -182 L 92 -152 L -146 -152 Z" />
     <path d="M -140 -154 L -114 -154 L -130 0 L -154 0 Z" />

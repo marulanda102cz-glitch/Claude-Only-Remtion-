@@ -1,12 +1,10 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { ramp } from "../anim";
 import { Julian } from "../characters/Julian";
 import { breathAt, seated } from "../characters/Person";
 import { Silhouette } from "../characters/rig";
 import { Chair } from "../props/Chair";
 import { S1 } from "../timing";
-import { julianSpot } from "./cast";
 
 /** Cuchara en la mano. No hereda la rotación del brazo; se inclina con `tilt`. */
 const Spoon: React.FC<{ tilt: number }> = ({ tilt }) => (
@@ -15,9 +13,14 @@ const Spoon: React.FC<{ tilt: number }> = ({ tilt }) => (
   </g>
 );
 
-export const JulianSeat: React.FC = () => {
+/** Julián en su silla. `gone` va de 0 (está) a 1 (solo queda su contorno). */
+export const JulianSeat: React.FC<{ x: number; floor: number; scale: number; gone: number }> = ({
+  x,
+  floor,
+  scale,
+  gone,
+}) => {
   const frame = useCurrentFrame();
-  const spot = julianSpot(frame);
 
   // Del plato a la boca y de vuelta. En el frame 0 la cuchara ya va subiendo.
   // Al irse deja de comer: queda solo su contorno, quieto y respirando.
@@ -32,11 +35,10 @@ export const JulianSeat: React.FC = () => {
     nearHandItem: <Spoon tilt={98 - p * 168} />,
   };
 
-  const gone = ramp(frame, S1.leave);
   return (
-    <g transform={`translate(${spot.x} ${spot.floor}) scale(${spot.scale})`}>
+    <g transform={`translate(${x} ${floor}) scale(${scale})`}>
       <Chair />
-      <Silhouette outline={8 / spot.scale} cut={gone > 0 ? { axis: "y", at: -700 + gone * 730 } : undefined}>
+      <Silhouette outline={10 / scale} cut={gone > 0 ? { axis: "y", at: -700 + gone * 730 } : undefined}>
         <Julian pose={pose} />
       </Silhouette>
     </g>

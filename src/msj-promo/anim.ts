@@ -27,4 +27,15 @@ export const solid = (frame: number, [a, b]: Range) =>
 
 export const popIn = (frame: number, at: number, dur = 10) => solid(frame, [at, at + dur]);
 
+/**
+ * Rebote de llegada: un salto corto y un aplastamiento leve al caer. Devuelve el
+ * transform para un grupo cuyo origen es el piso.
+ */
+export const hop = (frame: number, at: number, height = 34) => {
+  const t = frame - at;
+  const air = t > 0 && t < 10 ? Math.sin((t / 10) * Math.PI) : 0;
+  const land = t >= 10 && t < 20 ? Math.sin(((t - 10) / 10) * Math.PI) * 0.07 : 0;
+  return `translate(0 ${-air * height}) scale(${1 + land * 0.7} ${1 - land})`;
+};
+
 export const mix = (a: number, b: number, p: number) => a + (b - a) * p;

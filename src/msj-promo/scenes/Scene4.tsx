@@ -41,7 +41,7 @@ const JulianWaits: React.FC = () => {
     <g transform={`translate(${JULIAN_X} ${FLOOR}) scale(${SCALE})`}>
       <Chair />
       {frame >= S4.standUp[0] ? (
-        <Silhouette outline={8 / SCALE} cut={{ axis: "y", at: 100 }}>
+        <Silhouette outline={10 / SCALE} cut={{ axis: "y", at: 100 }}>
           <Julian pose={rest} />
         </Silhouette>
       ) : null}

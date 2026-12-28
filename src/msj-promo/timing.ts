@@ -7,11 +7,13 @@ export const WIDTH = 1080;
 export const HEIGHT = 1920;
 export const DURATION = 1350;
 
+export type SceneId = "s1" | "s2" | "s3" | "s4" | "s5" | "s6" | "s7";
+
 /**
  * Rango de cada escena. El guion pedía cortes en 120 y 270; con la voz real las
  * escenas 1 y 2 necesitan 142 y 280. El resto queda igual.
  */
-export const SCENES = {
+export const SCENES: Record<SceneId, readonly [number, number]> = {
   s1: [0, 142],
   s2: [142, 280],
   s3: [280, 450],
@@ -19,7 +21,7 @@ export const SCENES = {
   s5: [660, 930],
   s6: [930, 1140],
   s7: [1140, 1350],
-} as const;
+};
 
 /**
  * Cómo se reparte la toma original dentro del video, en segundos:
@@ -42,11 +44,11 @@ export const VOICE_CUTS: { src: [number, number]; at: number }[] = [
 
 /** Ventana [inicio, fin] de cada transformación del objeto protagonista. */
 export const MORPH = {
-  tableToSheet: [124, 142],
-  sheetToScreen: [262, 280],
+  tableToSheet: [119, 142],
+  sheetToScreen: [258, 280],
   /** La pantalla se cierra sobre el plato: así el plato pasa a ser el objeto. */
-  screenToPlate: [296, 310],
-  plateToStamp: [310, 324],
+  screenToPlate: [288, 306],
+  plateToStamp: [306, 324],
   stampToClock: [432, 450],
   /** La esfera se encoge a un punto y el minutero se estira: es la ruta. */
   clockToPoint: [642, 660],
@@ -62,31 +64,29 @@ export const MORPH = {
 } as const;
 
 export const S1 = {
-  /** Lo blanco de Julián se escurre y queda su contorno rojo. */
-  leave: [106, 121],
+  /** Lo blanco de Julián se escurre y queda solo su contorno. */
+  leave: [105, 118],
   /** Plato y vaso se van antes de transformar el tablero. */
-  clearTable: [116, 124],
-  labelOut: [118, 126],
+  clearTable: [111, 119],
 } as const;
 
 export const S2 = {
   detailsIn: 141,
   tear: [148, 206],
   tearEvery: 5,
+  /** Rebote de Marta cuando la cámara llega. */
+  martaHop: 140,
   martaNotices: 166,
   extra1Leaves: [218, 231],
   extra2Leaves: [237, 250],
-  detailsOut: [255, 262],
-  floorOut: [257, 269],
+  detailsOut: [251, 258],
 } as const;
 
 export const S3 = {
-  martaIn: [268, 284],
-  phoneFrame: [267, 280],
-  plateIn: 274,
-  finderOut: [291, 296],
-  phoneOut: [297, 313],
-  plateOut: [305, 310],
+  plateIn: 275,
+  finderOut: [285, 290],
+  phoneOut: [290, 307],
+  plateOut: [301, 306],
   stampTextIn: 319,
   doorsIn: 318,
   /** Frame en que cada cliente nuevo sale de detrás de la primera puerta. */

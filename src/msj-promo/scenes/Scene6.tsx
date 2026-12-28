@@ -8,8 +8,9 @@ import { objectAt } from "../MorphObject";
 import { TRAY } from "../morphStates";
 import { Chair } from "../props/Chair";
 import { Table } from "../props/Table";
-import { BLACK, WHITE } from "../theme";
+import { RED, WHITE } from "../theme";
 import { MORPH, S6 } from "../timing";
+import { stageX } from "../world";
 
 const FLOOR = 1560;
 const SCALE = 0.92;
@@ -22,7 +23,8 @@ export const Scene6: React.FC = () => {
   if (frame < S6.peopleIn[0] || frame > S6.floorOut[1]) return null;
   const arrive = 1 - solid(frame, S6.peopleIn);
   const drop = ramp(frame, S6.floorOut, EASE_IN) * 1100;
-  const tray = objectAt(Math.min(frame, MORPH.trayServed[1]));
+  const object = objectAt(Math.min(frame, MORPH.trayServed[1]));
+  const tray = { x: object.x - stageX("s6"), y: object.y };
   const formed = solid(frame, MORPH.pointToTray);
   const left = ramp(frame, [MORPH.trayServed[1] - 2, MORPH.trayServed[1] + 7]);
   const breath = breathAt(frame, 1);
@@ -31,7 +33,10 @@ export const Scene6: React.FC = () => {
   const guest = seated(frame, 0.8);
   // La mano de Marta va pegada al borde de la bandeja, en coordenadas de su cadera.
   const target = formed > 0.6 ? tray : { x: TRAY.carry.x, y: TRAY.carry.y };
-  const hold = { x: (MARTA_X - (target.x + TRAY.w / 2 - 26)) / SCALE, y: (target.y + 24 - (FLOOR - 330 * SCALE)) / SCALE };
+  const hold = {
+    x: (MARTA_X - (target.x + TRAY.w / 2 - 26)) / SCALE,
+    y: (target.y + 24 - (FLOOR - 330 * SCALE)) / SCALE,
+  };
   const near = { x: mix(hold.x, 118, left), y: mix(hold.y, -60, left) };
   const bowl = popIn(frame, S6.bowlIn, 8);
   // Cuando la bandeja se va, el plato se asienta en la mesa.
@@ -58,7 +63,7 @@ export const Scene6: React.FC = () => {
           transform={`translate(${tray.x - 20} ${tray.y - TRAY.h / 2 + 2 + settle}) scale(${bowl})`}
           d="M -78 -36 L 78 -36 C 74 -6 46 0 30 0 L -30 0 C -46 0 -74 -6 -78 -36 Z"
           fill={WHITE}
-          stroke={BLACK}
+          stroke={RED}
           strokeWidth={6}
         />
       ) : null}

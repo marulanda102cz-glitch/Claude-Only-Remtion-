@@ -92,24 +92,8 @@ export const MartaBack: React.FC<{ left: Point; right: Point; breath: number; bu
 }) => {
   const arms = (
     <>
-      <Limb
-        at={{ x: -104, y: -212 }}
-        to={left}
-        l1={146}
-        l2={142}
-        r={[32, 27, 20]}
-        bend={1}
-        end={<circle r={25} />}
-      />
-      <Limb
-        at={{ x: 104, y: -212 }}
-        to={right}
-        l1={146}
-        l2={142}
-        r={[32, 27, 20]}
-        bend={-1}
-        end={<circle r={25} />}
-      />
+      <Limb at={{ x: -104, y: -212 }} to={left} l1={146} l2={142} r={[32, 27, 20]} bend={1} end={<circle r={25} />} />
+      <Limb at={{ x: 104, y: -212 }} to={right} l1={146} l2={142} r={[32, 27, 20]} bend={-1} end={<circle r={25} />} />
     </>
   );
   return (

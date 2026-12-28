@@ -1,15 +1,18 @@
 import React, { createContext, useContext, useId } from "react";
-import { BLACK, RED, WHITE } from "../theme";
+import { RED, WHITE } from "../theme";
 
 /**
  * Las piezas heredan relleno y trazo del grupo que las contiene. En modo "solid"
- * cada pieza lleva un filo negro que la separa de la de atrás, como papel
+ * cada pieza lleva un filo rojo que la separa de la de atrás, como papel
  * recortado; en modo "mask" solo importa la unión de todas, para sacar el contorno.
  */
 type Mode = "solid" | "mask";
 const ModeContext = createContext<Mode>("solid");
 
-/** Filo negro entre piezas, en unidades del personaje. */
+/** Cierra los huecos mínimos entre piezas para que el contorno salga limpio. */
+const CLOSE = 7;
+
+/** Filo rojo entre piezas, en unidades del personaje. */
 const EDGE = 11;
 
 /** Varias formas que se leen como una sola pieza. */
@@ -18,7 +21,7 @@ export const Piece: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   if (mode === "mask") return <>{children}</>;
   return (
     <>
-      <g fill={BLACK} stroke={BLACK} strokeWidth={EDGE} strokeLinejoin="round">
+      <g fill={RED} stroke={RED} strokeWidth={EDGE} strokeLinejoin="round">
         {children}
       </g>
       <g fill={WHITE}>{children}</g>
@@ -26,10 +29,10 @@ export const Piece: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   );
 };
 
-/** Trazos negros interiores (delantal, tiras). No existen en el contorno. */
+/** Trazos rojos interiores (delantal, tiras). No existen en el contorno. */
 export const Ink: React.FC<{ d: string; w?: number }> = ({ d, w = 7 }) =>
   useContext(ModeContext) === "mask" ? null : (
-    <path d={d} fill="none" stroke={BLACK} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
+    <path d={d} fill="none" stroke={RED} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
   );
 
 /** Cápsula vertical desde 0,0 hasta 0,len. */
@@ -89,7 +92,7 @@ export type Cut = {
 
 const BIG = 3000;
 
-/** Silueta blanca que puede volverse contorno rojo a partir de un corte. */
+/** Silueta blanca que puede vaciarse a solo contorno a partir de un corte. */
 export const Silhouette: React.FC<{ cut?: Cut; outline?: number; children: React.ReactNode }> = ({
   cut,
   outline = 9,
@@ -101,7 +104,7 @@ export const Silhouette: React.FC<{ cut?: Cut; outline?: number; children: React
     cut.axis === "y"
       ? { x: -BIG, y: cut.at, width: BIG * 2, height: BIG }
       : { x: cut.at - BIG, y: -BIG, width: BIG, height: BIG * 2 };
-  const red =
+  const empty =
     cut.axis === "y"
       ? { x: -BIG, y: cut.at - BIG, width: BIG * 2, height: BIG }
       : { x: cut.at, y: -BIG, width: BIG, height: BIG * 2 };
@@ -113,17 +116,30 @@ export const Silhouette: React.FC<{ cut?: Cut; outline?: number; children: React
         </clipPath>
         <mask id={`${id}m`} maskUnits="userSpaceOnUse" x={-BIG} y={-BIG} width={BIG * 2} height={BIG * 2}>
           <ModeContext.Provider value="mask">
-            <g fill="#fff" stroke="#fff" strokeWidth={outline * 2} strokeLinejoin="round">
+            <g fill="#fff" stroke="#fff" strokeWidth={(outline + CLOSE) * 2} strokeLinejoin="round">
               {children}
             </g>
-            <g fill="#000">{children}</g>
+            <g fill="#000" stroke="#000" strokeWidth={CLOSE * 2} strokeLinejoin="round">
+              {children}
+            </g>
           </ModeContext.Provider>
         </mask>
       </defs>
       <g clipPath={`url(#${id}w)`}>
         <ModeContext.Provider value="solid">{children}</ModeContext.Provider>
       </g>
-      <rect {...red} fill={RED} mask={`url(#${id}m)`} />
+      <clipPath id={`${id}e`}>
+        <rect {...empty} />
+      </clipPath>
+      {/* Vacío por dentro, con un borde que lo separa de lo blanco de atrás */}
+      <g clipPath={`url(#${id}e)`}>
+        <ModeContext.Provider value="mask">
+          <g fill={RED} stroke={RED} strokeWidth={(outline + CLOSE + EDGE) * 2} strokeLinejoin="round">
+            {children}
+          </g>
+        </ModeContext.Provider>
+      </g>
+      <rect {...empty} fill={WHITE} mask={`url(#${id}m)`} />
     </>
   );
 };

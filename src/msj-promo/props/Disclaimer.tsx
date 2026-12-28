@@ -9,7 +9,15 @@ export const Disclaimer: React.FC<{ y: number; hide: number; id: string }> = ({ 
       <rect x={0} y={y - 40} width={WIDTH} height={56} />
     </clipPath>
     <g clipPath={`url(#${id})`}>
-      <text x={WIDTH / 2} y={y + hide * 60} textAnchor="middle" fontFamily={INTER} fontWeight={500} fontSize={34} fill={WHITE}>
+      <text
+        x={WIDTH / 2}
+        y={y + hide * 60}
+        textAnchor="middle"
+        fontFamily={INTER}
+        fontWeight={500}
+        fontSize={34}
+        fill={WHITE}
+      >
         Historia ilustrativa
       </text>
     </g>

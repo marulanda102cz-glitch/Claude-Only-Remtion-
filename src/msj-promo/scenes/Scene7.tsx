@@ -61,7 +61,14 @@ const EndLine: React.FC<{ text: string; at: number; y: number; max: number }> = 
         <rect x={0} y={y - size * 1.12} width={WIDTH} height={size * 1.3} />
       </clipPath>
       <g clipPath={`url(#end-${at})`}>
-        <text x={WIDTH / 2} y={y + (1 - p) * size * 1.3} textAnchor="middle" fontFamily={ANTON} fontSize={size} fill={WHITE}>
+        <text
+          x={WIDTH / 2}
+          y={y + (1 - p) * size * 1.3}
+          textAnchor="middle"
+          fontFamily={ANTON}
+          fontSize={size}
+          fill={WHITE}
+        >
           {caps}
         </text>
       </g>

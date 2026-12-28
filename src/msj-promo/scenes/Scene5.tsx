@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { EASE_IN, EASE_OUT, mix, popIn, ramp } from "../anim";
 import { ROUTE } from "../morphStates";
-import { ANTON, BLACK, RED, WHITE } from "../theme";
+import { ANTON, RED, WHITE } from "../theme";
 import { S5, S6 } from "../timing";
 
 const LABELS = ["Llega", "Pide", "Espera", "Paga"];
@@ -10,7 +10,7 @@ const ESPERA = 2;
 const SIZE = 112;
 const LEFT = ROUTE.x + 92;
 
-/** El color nuevo entra de izquierda a derecha, sin tonos intermedios. */
+/** "Espera" se vacía a contorno y se vuelve a llenar, de izquierda a derecha. */
 const Label: React.FC<{ i: number }> = ({ i }) => {
   const frame = useCurrentFrame();
   const show = ramp(frame, [S5.labelsIn[i], S5.labelsIn[i] + 9], EASE_OUT);
@@ -18,8 +18,16 @@ const Label: React.FC<{ i: number }> = ({ i }) => {
   const y = ROUTE.y[i];
   const red = i === ESPERA ? ramp(frame, S5.red) : 0;
   const white = i === ESPERA ? ramp(frame, S6.white) : 0;
-  const text = (fill: string) => (
-    <text x={LEFT - (1 - show) * 560 - hide * 620} y={y + SIZE * 0.43} fontFamily={ANTON} fontSize={SIZE} fill={fill}>
+  const text = (fill: string, stroke = "none") => (
+    <text
+      stroke={stroke}
+      strokeWidth={5}
+      x={LEFT - (1 - show) * 560 - hide * 620}
+      y={y + SIZE * 0.43}
+      fontFamily={ANTON}
+      fontSize={SIZE}
+      fill={fill}
+    >
       {LABELS[i].toUpperCase()}
     </text>
   );
@@ -35,9 +43,8 @@ const Label: React.FC<{ i: number }> = ({ i }) => {
         {text(WHITE)}
         {red > 0 && white < 1 ? (
           <g clipPath={`url(#label-red-${i})`}>
-            {/* Tapa el blanco de abajo para que no asome en los bordes */}
-            <rect x={LEFT - 6} y={y - 90} width={600} height={180} fill={BLACK} />
-            {text(RED)}
+            <rect x={LEFT - 6} y={y - 90} width={600} height={180} fill={RED} />
+            {text(RED, WHITE)}
           </g>
         ) : null}
       </g>
@@ -70,12 +77,11 @@ export const Scene5: React.FC = () => {
       {ROUTE.y.map((y, i) => {
         if (i === ESPERA) return null;
         const s = popIn(frame, S5.pointsIn[i], 9) * out;
-        const hit = visited[i] === undefined ? 0 : ramp(frame, [visited[i], visited[i] + 7], EASE_OUT);
-        const bump = visited[i] === undefined ? 0 : Math.sin(ramp(frame, [visited[i], visited[i] + 16]) * Math.PI) * 0.3;
+        const bump =
+          visited[i] === undefined ? 0 : Math.sin(ramp(frame, [visited[i], visited[i] + 16]) * Math.PI) * 0.3;
         return (
           <g key={y} transform={`translate(${ROUTE.x} ${y}) scale(${s * (1 + bump)})`}>
             <circle r={ROUTE.r} fill={WHITE} />
-            <circle r={ROUTE.hollow * (1 - hit)} fill={BLACK} />
           </g>
         );
       })}
@@ -85,7 +91,7 @@ export const Scene5: React.FC = () => {
           cy={lightY(frame)}
           r={18 * light * (1 + Math.sin(frame * 0.35) * 0.08)}
           fill={WHITE}
-          stroke={BLACK}
+          stroke={RED}
           strokeWidth={9 * light}
           style={{ paintOrder: "stroke" }}
         />

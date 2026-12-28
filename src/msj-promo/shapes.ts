@@ -23,10 +23,7 @@ const SX = [1, 1, -1, -1];
 const SY = [-1, 1, 1, -1];
 
 export const roundedRect = (w: number, h: number, r: number) =>
-  corners((q, a) => [
-    SX[q] * (w / 2 - r) + Math.cos(a) * r,
-    SY[q] * (h / 2 - r) + Math.sin(a) * r,
-  ]);
+  corners((q, a) => [SX[q] * (w / 2 - r) + Math.cos(a) * r, SY[q] * (h / 2 - r) + Math.sin(a) * r]);
 
 export type Pt = readonly [number, number];
 

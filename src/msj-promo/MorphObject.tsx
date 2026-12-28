@@ -2,24 +2,29 @@ import { interpolatePath } from "@remotion/paths";
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { EASE_IN, EASE_OUT, mix, ramp, solid } from "./anim";
-import { CLOCK, MORPH_STATES, ROUTE, TINTS } from "./morphStates";
+import { CLOCK, EMPTY, MORPH_STATES, ROUTE } from "./morphStates";
 import { ObjectDetails, minuteAngle } from "./ObjectDetails";
-import { BLACK, WHITE } from "./theme";
+import { RED, WHITE } from "./theme";
 import { MORPH, S4, S5, S6 } from "./timing";
+import { glide, stageX } from "./world";
 
-/** Estado interpolado del objeto en un frame. */
+/** Estado interpolado del objeto en un frame, en coordenadas del mundo. */
 export const objectAt = (frame: number) => {
   let i = 0;
   while (i + 1 < MORPH_STATES.length && frame >= MORPH_STATES[i + 1].window[0]) i++;
   const to = MORPH_STATES[i];
-  if (i === 0) return { ...to, d: to.parts, edge: 0 };
+  const home = stageX(to.scene);
+  if (i === 0) return { ...to, x: home + to.x, d: to.parts, edge: 0 };
   const from = MORPH_STATES[i - 1];
-  const p = solid(frame, to.window);
+  const left = stageX(from.scene);
+  const travels = left !== home;
+  // Si cambia de escena, avanza y se transforma a la vez, con el mismo ritmo.
+  const p = travels ? glide(frame, to.window) : solid(frame, to.window);
   const shape = Math.min(1, p);
   const start = to.from ?? from.parts;
   return {
     ...to,
-    // Filo negro entre letras solo mientras se forman.
+    // Filo rojo entre letras solo mientras se forman.
     edge: to.bends ? Math.sin(shape * Math.PI) * 22 : 0,
     // El rebote mínimo vive en posición y escala; el contorno nunca se pasa.
     d:
@@ -29,21 +34,21 @@ export const objectAt = (frame: number) => {
             if (shape >= 1 || start[k] === d) return d;
             return to.bends?.[k]?.(shape) ?? interpolatePath(shape, start[k], d);
           }),
-    x: mix(from.x, to.x, p),
+    x: mix(left + from.x, home + to.x, p),
     y: mix(from.y, to.y, p),
     scale: mix(from.scale, to.scale, p),
     rotation: mix(from.rotation, to.rotation, p),
   };
 };
 
-/** "Espera" crece y late mientras está en rojo. */
+/** "Espera" crece y late mientras está vacía. */
 const alarm = (frame: number) => {
   const on = solid(frame, S5.red) * (1 - ramp(frame, S6.white));
   return 1 + on * (0.34 + Math.sin(((frame - S5.red[1]) / 26) * Math.PI * 2) * 0.07);
 };
 
 /**
- * El minutero. Dentro de la esfera es negro; al estirarse sale del objeto y sigue en
+ * El minutero. Dentro de la esfera es rojo; al estirarse sale del objeto y sigue en
  * blanco hasta tocar los otros tres puntos: esa es la ruta de la escena 5.
  */
 const Hand: React.FC<{ frame: number; x: number; y: number; layer: "route" | "dial" }> = ({ frame, x, y, layer }) => {
@@ -57,14 +62,14 @@ const Hand: React.FC<{ frame: number; x: number; y: number; layer: "route" | "di
     <path
       d={`M 0 ${tail} L 0 ${-tip}`}
       transform={`translate(${x} ${y}) rotate(${minuteAngle(frame)})`}
-      stroke={layer === "route" ? WHITE : BLACK}
+      stroke={layer === "route" ? WHITE : RED}
       strokeWidth={mix(18, 14, p)}
       strokeLinecap="round"
     />
   );
   if (layer === "route") return line;
-  // Al final solo queda el hueco del punto.
-  const inside = mix(CLOCK.r - 26, ROUTE.hollow, p);
+  // Al final el punto queda lleno: vacío solo está lo que se pierde.
+  const inside = mix(CLOCK.r - 26, 0, p);
   return (
     <>
       <clipPath id="dial-inside">
@@ -72,7 +77,7 @@ const Hand: React.FC<{ frame: number; x: number; y: number; layer: "route" | "di
       </clipPath>
       <g clipPath="url(#dial-inside)">
         {line}
-        <circle cx={x} cy={y} r={mix(20 * grow, ROUTE.hollow, p)} fill={BLACK} />
+        <circle cx={x} cy={y} r={mix(20 * grow, 0, p)} fill={RED} />
       </g>
     </>
   );
@@ -82,44 +87,30 @@ const Hand: React.FC<{ frame: number; x: number; y: number; layer: "route" | "di
 export const MorphObject: React.FC = () => {
   const frame = useCurrentFrame();
   const o = objectAt(frame);
-  const scale = o.scale * alarm(frame);
-  const done = TINTS.filter((t) => frame >= t.window[1]).at(-1);
-  const active = TINTS.find((t) => frame >= t.window[0] && frame < t.window[1]);
-  const place = `translate(${o.x} ${o.y}) rotate(${o.rotation}) scale(${scale})`;
-  const grow = active ? ramp(frame, active.window) : 0;
+  const place = `translate(${o.x} ${o.y}) rotate(${o.rotation}) scale(${o.scale * alarm(frame)})`;
+  const hollow = ramp(frame, EMPTY.window) * (1 - ramp(frame, EMPTY.refill));
   return (
     <>
       <Hand frame={frame} x={o.x} y={o.y} layer="route" />
       <g transform={place}>
+        {/* Borde rojo que lo separa de cualquier forma blanca que cruce */}
+        {o.d.map((d, i) => (
+          <path key={i} d={d} fill={RED} stroke={RED} strokeWidth={18} strokeLinejoin="round" />
+        ))}
         {o.d.map((d, i) => (
           <path
             key={i}
             d={d}
-            fill={done?.color ?? WHITE}
-            stroke={o.edge > 0.5 ? BLACK : "none"}
+            fill={WHITE}
+            stroke={o.edge > 0.5 ? RED : "none"}
             strokeWidth={o.edge}
             style={{ paintOrder: "stroke" }}
           />
         ))}
+        {hollow > 0 ? <circle r={(ROUTE.r - EMPTY.wall) * hollow} fill={RED} /> : null}
         <ObjectDetails frame={frame} />
       </g>
-      {frame < S5.red[1] ? <Hand frame={frame} x={o.x} y={o.y} layer="dial" /> : null}
-      {active ? (
-        <g transform={place}>
-          <clipPath id="tint">
-            {active.grow === "center" ? (
-              <circle r={ROUTE.r * 1.05 * grow} />
-            ) : (
-              <rect x={-600} y={-460 * grow} width={1200} height={500} />
-            )}
-          </clipPath>
-          <g clipPath="url(#tint)" fill={active.color}>
-            {o.d.map((d, i) => (
-              <path key={i} d={d} />
-            ))}
-          </g>
-        </g>
-      ) : null}
+      <Hand frame={frame} x={o.x} y={o.y} layer="dial" />
     </>
   );
 };

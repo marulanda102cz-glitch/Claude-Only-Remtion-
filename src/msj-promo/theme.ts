@@ -1,11 +1,14 @@
 import { loadFont as loadAnton } from "@remotion/google-fonts/Anton";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 
-/** Paleta única del video. */
-export const BLACK = "#0A0A0A";
-export const WHITE = "#FFFFFF";
-/** Solo para la fuga: el cliente que se va y el momento en que se pierde. */
+/**
+ * Solo dos colores: fondo rojo y todo lo demás en blanco. Los detalles sobre una forma
+ * blanca, y el borde que separa dos formas blancas, van en rojo.
+ *
+ * Blanco relleno = está. Solo contorno blanco = se fue, o ahí se pierde.
+ */
 export const RED = "#E10600";
+export const WHITE = "#FFFFFF";
 
 const anton = loadAnton("normal", { weights: ["400"], subsets: ["latin"] });
 const inter = loadInter("normal", { weights: ["500"], subsets: ["latin"] });
