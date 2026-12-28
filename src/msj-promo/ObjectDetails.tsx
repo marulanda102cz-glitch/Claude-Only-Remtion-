@@ -1,10 +1,10 @@
 import React from "react";
 import { interpolate, random } from "remotion";
-import { EASE_IN, popIn, ramp } from "./anim";
-import { PLATE_R, SCREEN, SHEET, STAMP } from "./morphStates";
+import { EASE_IN, EASE_OUT, mix, popIn, ramp } from "./anim";
+import { CLOCK, PLATE_R, PLAY, SCREEN, SERVICE, SHEET, STAMP } from "./morphStates";
 import { roundedRect } from "./shapes";
 import { ANTON, BLACK, WHITE } from "./theme";
-import { S2, S3 } from "./timing";
+import { S2, S3, S4, S6 } from "./timing";
 
 const SHEET_PATH = roundedRect(SHEET.w, SHEET.h, 22);
 
@@ -81,6 +81,54 @@ const Finder: React.FC<{ s: number }> = ({ s }) => {
   );
 };
 
+/** Minuto a minuto, con un golpe seco por marca: de 40 a 60. */
+export const minuteAngle = (frame: number) => {
+  const m = interpolate(frame, [S4.tick[0], S4.tick[1]], [0, 20], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const whole = Math.floor(m);
+  return 240 + (whole + ramp(m - whole, [0, 0.7], EASE_OUT)) * 6;
+};
+
+const Dial: React.FC<{ frame: number; s: number }> = ({ frame, s }) => (
+  <g stroke={BLACK} strokeLinecap="round">
+    {Array.from({ length: 12 }, (_, i) => {
+      const long = i % 3 === 0 ? 40 : 22;
+      const r = CLOCK.r - 26;
+      return (
+        <path key={i} transform={`rotate(${i * 30})`} d={`M 0 ${-r} L 0 ${-r + long * s}`} strokeWidth={(i % 3 === 0 ? 14 : 9) * s} />
+      );
+    })}
+    {/* Horario: de 12:40 a 1:00 */}
+    <path transform={`rotate(${mix(20, 30, (minuteAngle(frame) - 240) / 120)})`} d={`M 0 0 L 0 ${-104 * s}`} strokeWidth={24 * s} />
+  </g>
+);
+
+const Target: React.FC<{ s: number }> = ({ s }) => (
+  <g fill="none" stroke={BLACK}>
+    <circle r={mix(SERVICE.r, 178, s)} strokeWidth={44 * s} />
+    <circle r={mix(156, 92, s)} strokeWidth={40 * s} />
+    <circle r={34 * s} fill={BLACK} stroke="none" />
+  </g>
+);
+
+const Star: React.FC<{ s: number }> = ({ s }) => (
+  <g transform={`scale(${s})`}>
+    <circle r={SERVICE.r - 46} fill="none" stroke={BLACK} strokeWidth={9} />
+    <path
+      d={
+        Array.from({ length: 10 }, (_, i) => {
+          const r = i % 2 ? 58 : 136;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          return `${i ? "L" : "M"} ${Math.cos(a) * r} ${Math.sin(a) * r}`;
+        }).join(" ") + " Z"
+      }
+      fill={BLACK}
+      stroke={BLACK}
+      strokeWidth={10}
+      strokeLinejoin="round"
+    />
+  </g>
+);
+
 /**
  * Lo que va dibujado sobre el objeto. Siempre sale antes de que el contorno
  * empiece a cambiar y entra cuando ya llegó.
@@ -89,7 +137,11 @@ export const ObjectDetails: React.FC<{ frame: number }> = ({ frame }) => {
   const sheet = popIn(frame, S2.detailsIn, 7) * (1 - ramp(frame, S2.detailsOut, EASE_IN));
   const plate = popIn(frame, S3.plateIn, 9) * (1 - ramp(frame, S3.plateOut, EASE_IN));
   const finder = popIn(frame, S3.plateIn + 2, 8) * (1 - ramp(frame, S3.finderOut, EASE_IN));
-  const stamp = popIn(frame, S3.stampTextIn, 9);
+  const stamp = popIn(frame, S3.stampTextIn, 9) * (1 - ramp(frame, S3.stampTextOut, EASE_IN));
+  const dial = popIn(frame, S4.dialIn, 9) * (1 - ramp(frame, S4.dialOut, EASE_IN));
+  const target = popIn(frame, S6.targetIn, 8) * (1 - ramp(frame, S6.targetOut, EASE_IN));
+  const play = popIn(frame, S6.playIn, 6) * (1 - ramp(frame, S6.playOut, EASE_IN));
+  const seal = popIn(frame, S6.sealIn, 8) * (1 - ramp(frame, S6.sealOut, EASE_IN));
   return (
     <>
       {sheet > 0 ? <SheetFace day={dayAt(frame)} s={sheet} /> : null}
@@ -104,6 +156,19 @@ export const ObjectDetails: React.FC<{ frame: number }> = ({ frame }) => {
           </text>
         </g>
       ) : null}
+      {dial > 0 ? <Dial frame={frame} s={dial} /> : null}
+      {target > 0 ? <Target s={target} /> : null}
+      {play > 0 ? (
+        <path
+          transform={`scale(${play})`}
+          d={`M ${-PLAY.h * 0.2} ${-PLAY.h * 0.27} L ${PLAY.h * 0.29} 0 L ${-PLAY.h * 0.2} ${PLAY.h * 0.27} Z`}
+          fill={BLACK}
+          stroke={BLACK}
+          strokeWidth={22}
+          strokeLinejoin="round"
+        />
+      ) : null}
+      {seal > 0 ? <Star s={seal} /> : null}
     </>
   );
 };

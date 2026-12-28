@@ -27,12 +27,29 @@ export const MartaSide: React.FC<{
   breath: number;
 }> = ({ near, far, headTilt, lean = 0, breath }) => {
   const arm = (to: Point) => (
-    <Limb at={{ x: 4, y: -196 - breath * 2.5 }} to={to} l1={116} l2={110} r={[30, 25, 18]} bend={1} end={<circle r={22} />} />
+    <Limb
+      at={{ x: 4, y: -196 - breath * 2.5 }}
+      to={to}
+      l1={116}
+      l2={110}
+      r={[30, 25, 18]}
+      bend={1}
+      end={<circle r={22} />}
+    />
   );
   return (
     <>
       {[34, -30].map((x) => (
-        <Limb key={x} at={{ x: x * 0.8, y: -HIP + 60 }} to={{ x, y: -22 }} l1={126} l2={124} r={[34, 27, 21]} bend={-1} end={Shoe} />
+        <Limb
+          key={x}
+          at={{ x: x * 0.8, y: -HIP + 60 }}
+          to={{ x, y: -22 }}
+          l1={126}
+          l2={124}
+          r={[34, 27, 21]}
+          bend={-1}
+          end={Shoe}
+        />
       ))}
       <g transform={`translate(0 ${-HIP}) rotate(${lean})`}>
         {arm(far)}
@@ -63,25 +80,71 @@ export const MartaSide: React.FC<{
   );
 };
 
-/** De espaldas, con los brazos en alto o abajo. Manos relativas a la cadera. */
-export const MartaBack: React.FC<{ left: Point; right: Point; breath: number }> = ({ left, right, breath }) => (
-  <g transform={`translate(0 ${-HIP})`}>
-    <g transform={`translate(0 ${-272 - breath * 3})`}>
-      <Head back />
-    </g>
-    <Piece>
-      <path
-        transform={`scale(${1 + breath * 0.008} 1)`}
-        d="M -30 -290 L 30 -290 L 34 -262 C 96 -256 132 -224 130 -170 C 130 -140 122 -124 116 -108 C 160 -56 170 60 150 176 L -150 176 C -170 60 -160 -56 -116 -108 C -122 -124 -130 -140 -130 -170 C -132 -224 -96 -256 -34 -262 Z"
+/**
+ * De espaldas. Manos relativas a la cadera. Con `busy` trabaja de frente a algo que
+ * no vemos: los brazos quedan delante del cuerpo y se le ven las piernas.
+ */
+export const MartaBack: React.FC<{ left: Point; right: Point; breath: number; busy?: boolean }> = ({
+  left,
+  right,
+  breath,
+  busy,
+}) => {
+  const arms = (
+    <>
+      <Limb
+        at={{ x: -104, y: -212 }}
+        to={left}
+        l1={146}
+        l2={142}
+        r={[32, 27, 20]}
+        bend={1}
+        end={<circle r={25} />}
       />
-    </Piece>
-    {/* Tiras cruzadas y lazo del delantal */}
-    <Ink d="M -62 -252 L 40 -104 M 62 -252 L -40 -104 M -118 -100 C -70 -86 70 -86 118 -100" w={9} />
-    <Piece>
-      <path d="M -6 -92 C -60 -136 -92 -112 -84 -84 C -78 -62 -36 -72 -6 -84 Z M 6 -92 C 60 -136 92 -112 84 -84 C 78 -62 36 -72 6 -84 Z" />
-      <path d="M -8 -84 C -34 -42 -44 -10 -42 22 L -18 18 C -18 -16 -6 -46 6 -78 Z M 8 -84 C 34 -42 44 -10 42 22 L 18 18 C 18 -16 6 -46 -6 -78 Z" />
-    </Piece>
-    <Limb at={{ x: -104, y: -212 }} to={left} l1={146} l2={142} r={[32, 27, 20]} bend={1} end={<circle r={25} />} />
-    <Limb at={{ x: 104, y: -212 }} to={right} l1={146} l2={142} r={[32, 27, 20]} bend={-1} end={<circle r={25} />} />
-  </g>
-);
+      <Limb
+        at={{ x: 104, y: -212 }}
+        to={right}
+        l1={146}
+        l2={142}
+        r={[32, 27, 20]}
+        bend={-1}
+        end={<circle r={25} />}
+      />
+    </>
+  );
+  return (
+    <g transform={`translate(0 ${-HIP})`}>
+      {busy
+        ? [-1, 1].map((k) => (
+            <Limb
+              key={k}
+              at={{ x: k * 48, y: 60 }}
+              to={{ x: k * 50, y: HIP - 24 }}
+              l1={124}
+              l2={124}
+              r={[34, 28, 22]}
+              bend={k as 1 | -1}
+              end={<path d="M -28 -14 L 28 -14 C 36 0 36 24 30 24 L -30 24 C -36 24 -36 0 -28 -14 Z" />}
+            />
+          ))
+        : null}
+      {busy ? arms : null}
+      <g transform={`translate(0 ${-272 - breath * 3})`}>
+        <Head back />
+      </g>
+      <Piece>
+        <path
+          transform={`scale(${1 + breath * 0.008} 1)`}
+          d="M -30 -290 L 30 -290 L 34 -262 C 96 -256 132 -224 130 -170 C 130 -140 122 -124 116 -108 C 160 -56 170 60 150 176 L -150 176 C -170 60 -160 -56 -116 -108 C -122 -124 -130 -140 -130 -170 C -132 -224 -96 -256 -34 -262 Z"
+        />
+      </Piece>
+      {/* Tiras cruzadas y lazo del delantal */}
+      <Ink d="M -62 -252 L 40 -104 M 62 -252 L -40 -104 M -118 -100 C -70 -86 70 -86 118 -100" w={9} />
+      <Piece>
+        <path d="M -6 -92 C -60 -136 -92 -112 -84 -84 C -78 -62 -36 -72 -6 -84 Z M 6 -92 C 60 -136 92 -112 84 -84 C 78 -62 36 -72 6 -84 Z" />
+        <path d="M -8 -84 C -34 -42 -44 -10 -42 22 L -18 18 C -18 -16 -6 -46 6 -78 Z M 8 -84 C 34 -42 44 -10 42 22 L 18 18 C 18 -16 6 -46 -6 -78 Z" />
+      </Piece>
+      {busy ? null : arms}
+    </g>
+  );
+};

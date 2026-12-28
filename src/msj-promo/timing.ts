@@ -47,6 +47,18 @@ export const MORPH = {
   /** La pantalla se cierra sobre el plato: así el plato pasa a ser el objeto. */
   screenToPlate: [296, 310],
   plateToStamp: [310, 324],
+  stampToClock: [432, 450],
+  /** La esfera se encoge a un punto y el minutero se estira: es la ruta. */
+  clockToPoint: [642, 660],
+  /** Pasa el 930 porque el punto primero tiene que ponerse blanco. */
+  pointToTray: [942, 958],
+  trayServed: [963, 979],
+  trayToTarget: [987, 1003],
+  targetToPlay: [1020, 1035],
+  playToSeal: [1046, 1061],
+  sealToBars: [1084, 1100],
+  barsToChair: [1120, 1139],
+  chairToLogo: [1246, 1264],
 } as const;
 
 export const S1 = {
@@ -80,6 +92,64 @@ export const S3 = {
   /** Frame en que cada cliente nuevo sale de detrás de la primera puerta. */
   walkers: [342, 354, 366, 379, 392],
   walkFrames: 62,
+  stampTextOut: [426, 432],
+} as const;
+
+export const S4 = {
+  /** La cámara sigue al último cliente hacia la derecha y encuentra a Julián. */
+  pan: [434, 453],
+  dialIn: 449,
+  /** El minutero avanza 20 minutos: de 12:40 a 1:00. */
+  tick: [517, 584],
+  handUp: [517, 527],
+  handDown: [574, 585],
+  standUp: [594, 604],
+  turn: [604, 609],
+  walkOut: [606, 634],
+  dialOut: [635, 642],
+  floorOut: [638, 652],
+} as const;
+
+export const S5 = {
+  /** Llega, Pide, Espera, Paga. */
+  pointsIn: [659, 657, 660, 659],
+  labelsIn: [662, 666, 670, 674],
+  lightIn: 688,
+  /** Primera pasada, buscando: baja hasta "Paga" y vuelve. */
+  searchDown: [696, 714],
+  searchUp: [718, 736],
+  /** Segunda pasada, con cada frase. */
+  arrive: 766,
+  toPide: [800, 815],
+  toEspera: [835, 853],
+  red: [853, 864],
+  out: [932, 944],
+} as const;
+
+export const S6 = {
+  /** "Espera" pasa de rojo a blanco. */
+  white: [930, 941],
+  peopleIn: [941, 959],
+  bowlIn: 955,
+  handUp: [948, 957],
+  handDown: [972, 982],
+  floorOut: [985, 999],
+  targetIn: 1000,
+  targetOut: [1014, 1020],
+  playIn: 1032,
+  playOut: [1041, 1046],
+  sealIn: 1058,
+  sealOut: [1078, 1084],
+} as const;
+
+export const S7 = {
+  labelIn: 1140,
+  walkIn: [1141, 1194],
+  turn: [1194, 1200],
+  sit: [1198, 1212],
+  red: [1230, 1243],
+  taglineIn: 1258,
+  followIn: 1264,
 } as const;
 
 /** Subtítulos: cada bloque dura hasta el siguiente. `lines` son los renglones. */
@@ -97,4 +167,22 @@ export const SUBTITLES: { from: number; to: number; lines: string[] }[] = [
   { from: 359, to: 397, lines: ["Llegó gente", "nueva,"] },
   { from: 397, to: 426, lines: ["pero tampoco"] },
   { from: 426, to: 450, lines: ["se quedó."] },
+  { from: 450, to: 517, lines: ["¿Qué pasó", "ese martes?"] },
+  { from: 517, to: 544, lines: ["Julián esperó"] },
+  { from: 544, to: 590, lines: ["veinte minutos."] },
+  { from: 590, to: 662, lines: ["Nadie se le", "acercó."] },
+  { from: 662, to: 691, lines: ["En MSJ"] },
+  { from: 691, to: 737, lines: ["buscamos", "ese momento."] },
+  { from: 737, to: 768, lines: ["Revisamos cómo"] },
+  { from: 768, to: 801, lines: ["llegan", "tus clientes,"] },
+  { from: 801, to: 835, lines: ["cómo los", "atiendes"] },
+  { from: 835, to: 932, lines: ["y dónde", "se van."] },
+  { from: 932, to: 979, lines: ["Lo corregimos", "contigo."] },
+  { from: 979, to: 1001, lines: ["Después vienen"] },
+  { from: 1001, to: 1025, lines: ["la estrategia,"] },
+  { from: 1025, to: 1047, lines: ["los videos"] },
+  { from: 1047, to: 1140, lines: ["y la marca."] },
+  { from: 1140, to: 1192, lines: ["Somos MSJ."] },
+  { from: 1192, to: 1231, lines: ["Que tus", "clientes lleguen"] },
+  { from: 1231, to: 1251, lines: ["y se queden."] },
 ];

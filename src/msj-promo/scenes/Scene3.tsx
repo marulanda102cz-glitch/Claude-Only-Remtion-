@@ -9,7 +9,7 @@ import { Silhouette } from "../characters/rig";
 import { SCREEN } from "../morphStates";
 import { roundedRect } from "../shapes";
 import { BLACK, WHITE } from "../theme";
-import { S3, SCENES, WIDTH } from "../timing";
+import { S3, S4, WIDTH } from "../timing";
 
 const PHONE_PATH = roundedRect(SCREEN.w + 56, SCREEN.h + 56, 54);
 const MARTA = { hipY: 1990, scale: 1.55 };
@@ -101,13 +101,14 @@ const Walkers: React.FC = () => {
 
 export const Scene3: React.FC = () => {
   const frame = useCurrentFrame();
-  if (frame < S3.martaIn[0] || frame >= SCENES.s3[1]) return null;
+  if (frame < S3.martaIn[0] || frame > S4.pan[1]) return null;
   return (
-    <>
+    // La cámara sigue de largo hacia la derecha, detrás del último cliente.
+    <g transform={`translate(${-solid(frame, S4.pan) * WIDTH * 1.1} 0)`}>
       <Door x={IN_X} side={-1} at={S3.doorsIn} />
       <Door x={OUT_X} side={1} at={S3.doorsIn + 4} />
       <Walkers />
       <PhoneAndMarta />
-    </>
+    </g>
   );
 };

@@ -1,4 +1,5 @@
 import React from "react";
+import { mix } from "../anim";
 import { Ink, Limb, Piece, type Point, capsule } from "./rig";
 
 /** Postura de perfil, mirando a la derecha. El origen es el piso, bajo la cadera. */
@@ -96,6 +97,32 @@ export const seated = (frame: number, seed = 0): Pose => {
     breath,
   };
 };
+
+/** De pie, con los brazos sueltos. */
+export const standing = (frame: number, seed = 0): Pose => ({
+  hipY: 404,
+  lean: 1,
+  headTilt: 0,
+  near: { x: 22, y: 8 },
+  far: { x: 34, y: 6 },
+  nearFoot: { x: 6, y: -22 },
+  farFoot: { x: 30, y: -22 },
+  breath: breathAt(frame, seed),
+});
+
+const mixPoint = (a: Point, b: Point, p: number): Point => ({ x: mix(a.x, b.x, p), y: mix(a.y, b.y, p) });
+
+/** Pasa de una postura a otra moviendo cada articulación. */
+export const mixPose = (a: Pose, b: Pose, p: number): Pose => ({
+  hipY: mix(a.hipY, b.hipY, p),
+  lean: mix(a.lean, b.lean, p),
+  headTilt: mix(a.headTilt, b.headTilt, p),
+  near: mixPoint(a.near, b.near, p),
+  far: mixPoint(a.far, b.far, p),
+  nearFoot: mixPoint(a.nearFoot, b.nearFoot, p),
+  farFoot: mixPoint(a.farFoot, b.farFoot, p),
+  breath: mix(a.breath, b.breath, p),
+});
 
 /** Avance por ciclo de caminata, en unidades del personaje. */
 export const STRIDE = 460;

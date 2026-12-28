@@ -2,8 +2,9 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { EASE_IN, mix, ramp } from "../anim";
 import { TABLE } from "../morphStates";
-import { BLACK, INTER, WHITE } from "../theme";
-import { MORPH, S1, WIDTH } from "../timing";
+import { Disclaimer } from "../props/Disclaimer";
+import { BLACK, WHITE } from "../theme";
+import { MORPH, S1 } from "../timing";
 import { FLOOR_1 } from "./cast";
 
 /** Lo que rodea al tablero. El tablero mismo es el objeto protagonista. */
@@ -38,14 +39,7 @@ export const Scene1: React.FC = () => {
         <path d="M -34 -104 L 34 -104 L 27 0 L -27 0 Z" fill={WHITE} stroke={BLACK} strokeWidth={6} />
         <path d="M -24 -70 L 24 -70" stroke={BLACK} strokeWidth={6} />
       </g>
-      <clipPath id="label1">
-        <rect x={0} y={1440} width={WIDTH} height={56} />
-      </clipPath>
-      <g clipPath="url(#label1)">
-        <text x={WIDTH / 2} y={1480 + label * 60} textAnchor="middle" fontFamily={INTER} fontWeight={500} fontSize={34} fill={WHITE}>
-          Historia ilustrativa
-        </text>
-      </g>
+      <Disclaimer id="label1" y={1480} hide={label} />
     </g>
   );
 };
