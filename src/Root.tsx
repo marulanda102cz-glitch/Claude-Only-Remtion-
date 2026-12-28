@@ -1,5 +1,7 @@
 import { Composition } from "remotion";
 import { MyComposition } from "./Composition";
+import { MSJPromo, calculateMSJMetadata } from "./msj-promo/MSJPromo";
+import * as msj from "./msj-promo/timing";
 import { FPS, HEIGHT, WIDTH } from "./promo/config";
 import { PROMO_FRAMES, Promo } from "./promo/Promo";
 
@@ -13,6 +15,16 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={WIDTH}
         height={HEIGHT}
+      />
+      <Composition
+        id="MSJPromo"
+        component={MSJPromo}
+        durationInFrames={msj.DURATION}
+        fps={msj.FPS}
+        width={msj.WIDTH}
+        height={msj.HEIGHT}
+        defaultProps={{ hasVoice: false }}
+        calculateMetadata={calculateMSJMetadata}
       />
       <MyComposition />
     </>
