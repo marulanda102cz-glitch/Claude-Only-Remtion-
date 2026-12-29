@@ -6,6 +6,8 @@ import { MSJPromo, calculateMSJMetadata } from "./msj-promo/MSJPromo";
 import * as msj from "./msj-promo/timing";
 import { MJSGimnasios } from "./mjs-gimnasios/MJSGimnasios";
 import { DURATION as GIMNASIOS_FRAMES } from "./mjs-gimnasios/tiempos";
+import { MJSGimnasiosVidrio } from "./mjs-gimnasios-vidrio/MJSGimnasiosVidrio";
+import * as gymVidrio from "./mjs-gimnasios-vidrio/tiempos";
 import { MJSMarca } from "./mjs-marca/MJSMarca";
 import { DURATION as MARCA_FRAMES } from "./mjs-marca/tiempos";
 import { FPS, HEIGHT, WIDTH } from "./promo/config";
@@ -53,6 +55,14 @@ export const RemotionRoot: React.FC = () => {
         component={LiquidGlass}
         durationInFrames={glass.FRAMES}
         fps={glass.FPS}
+        width={glass.WIDTH}
+        height={glass.HEIGHT}
+      />
+      <Composition
+        id="MJSGimnasiosVidrio"
+        component={MJSGimnasiosVidrio}
+        durationInFrames={gymVidrio.FRAMES}
+        fps={gymVidrio.FPS}
         width={glass.WIDTH}
         height={glass.HEIGHT}
       />

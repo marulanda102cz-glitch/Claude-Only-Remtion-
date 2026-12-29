@@ -110,9 +110,13 @@ void main(){
     float dobla = 1.9*banda*curva;
     float turbio = mix(1.5, 27., smoothstep(0.,1.,t));
     vec3 v;
-    v.r = empanado(p-n*dobla*.86, turbio).r;
-    v.g = empanado(p-n*dobla, turbio).g;
-    v.b = empanado(p-n*dobla*1.16, turbio).b;
+    // Lejos del filo no hay separación de colores: basta mirar una vez.
+    if(dobla < 1.) v = empanado(p-n*dobla, turbio);
+    else {
+      v.r = empanado(p-n*dobla*.86, turbio).r;
+      v.g = empanado(p-n*dobla, turbio).g;
+      v.b = empanado(p-n*dobla*1.16, turbio).b;
+    }
     v = mix(v, tinte.rgb, tinte.a*mix(mix(.45,1.,smoothstep(.75,.95,tinte.a)),1.,t));
     // Color más vivo, para que el tinte no se vea grisáceo.
     v = max(vec3(0.), mix(vec3(dot(v,vec3(.3,.59,.11))), v, 1.28));
