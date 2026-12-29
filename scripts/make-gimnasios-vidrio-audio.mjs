@@ -37,7 +37,9 @@ gota(T.lleno + 0.08, 0.24, 420, 0.3);
 latigazo(T.salto1);
 gota(T.vacio, 0.2, 200);
 zambulle(T.zambulle1, T.corte1);
-cae(T.gota2, T.abre2);
+aire(T.abre2 + 0.04, 0.6, 0);
+pulso(T.abre2 + 0.22, 0.65);
+gota(T.abre2 + 0.24, 0.34, 240);
 for (let i = 0; i < 20; i++)
   tecla(T.escribe + (i * 1.15) / 20, 0.16, 900 + (i % 4) * 110);
 gota(T.crece + 0.06, 0.34, 260);
@@ -51,9 +53,15 @@ gota(T.atraer + 0.08, 0.32, 420, -0.4);
 gota(T.mantener + 0.08, 0.32, 480, 0.4);
 for (let i = 0; i < 7; i++)
   tecla(T.mantener + 0.16 + i * 0.075, 0.2, 700 * 2 ** (i / 7));
-zambulle(T.zambulle2, T.corte2);
-cae(T.gota3, T.abre3);
-gota(T.abre3 + 0.18, 0.2, 380, 0.4);
+// El mapa se encoge a un punto, y el punto salta a su lugar.
+aire(T.encoge + 0.2, 0.6, 0);
+gota(T.corte2 - 0.02, 0.36, 520);
+[-0.5, 0.5, 0.5].forEach((lado, i) => {
+  const en = T.abre3 + i * 0.07;
+  aire(en + 0.02, 0.3, lado);
+  gota(en + 0.2, 0.26, 260 + i * 70, lado / 2);
+});
+pulso(T.abre3 + 0.2, 0.6);
 gota(T.elige + 0.06, 0.34, 300);
 cristal(T.elige + 0.14, 0.09);
 aire(T.fuera + 0.06, 0.55, 0.5);

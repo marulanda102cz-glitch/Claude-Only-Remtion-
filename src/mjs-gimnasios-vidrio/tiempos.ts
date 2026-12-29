@@ -17,24 +17,23 @@ export const T = {
   /** Zambullida en un día vacío. */
   zambulle1: 4.82,
   corte1: 5.26,
-  gota2: 7.42,
-  /** La gota se abre y es un buscador. */
-  abre2: 8.3,
+  /** El buscador sube desde abajo y empuja el texto. */
+  abre2: 8.2,
   escribe: 9.65,
   /** El buscador crece y muestra el análisis; luego se parte en dos. */
   crece: 11.34,
   parte: 13.56,
-  /** Latigazo de lado al mapa. */
+  /** Latigazo hacia arriba, al mapa. */
   salto2: 14.92,
   /** El último tramo del camino gira hacia el gimnasio. */
   cambia: 15.8,
   atraer: 16.56,
   mantener: 17.56,
-  /** Zambullida en el pin. */
-  zambulle2: 18.86,
+  /** Alejamiento: el mapa se encoge hasta ser un punto, el de "tu marca." */
+  encoge: 18.86,
   corte2: 19.28,
-  gota3: 20.1,
-  abre3: 20.84,
+  /** Los gimnasios entran de lado, uno por cada costado. */
+  abre3: 20.8,
   elige: 22.02,
   fuera: 22.86,
   /** Bajada con alejamiento al logo. */
@@ -50,8 +49,9 @@ export const MARZO = [2162, 800] as const;
 /** Donde el rojo de enero se vuelve el negro de marzo. */
 export const BORDE1 = 1600;
 export const ANALISIS = [10600, 1150] as const;
-export const CAMINO = [12200, 1150] as const;
-export const BORDE2 = 11400;
+export const CAMINO = [10600, -950] as const;
+/** Arriba rojo, abajo crema. */
+export const BORDE2 = 90;
 export const LISTA = [20540, 900] as const;
 export const LOGO = [20540, 3300] as const;
 /** Arriba negro, abajo crema. */
@@ -62,12 +62,10 @@ export const DIA_PORTAL = 10;
 export const PORTAL1 = [MARZO[0], MARZO[1] - 62] as const;
 /** Cabeza del pin, medida desde el centro del mapa. */
 export const PIN = [190, -200] as const;
-export const PORTAL2 = [CAMINO[0] + PIN[0], CAMINO[1] + PIN[1]] as const;
 
 export const GOTA = 60;
 export const PUNTO1 = [862, 670] as const;
-export const PUNTO2 = [10912, 1153] as const;
-export const PUNTO3 = [20916, 676] as const;
+export const PUNTO3 = [20912, 682] as const;
 
 /** Texto solo: cada línea cae letra por letra. */
 export type Linea = {
@@ -81,6 +79,8 @@ export type Linea = {
   /** Cuando se abre la ventana, el texto se despide. */
   sale: number;
   fin?: boolean;
+  /** Cuánto sube al despedirse. */
+  empuje: number;
 };
 export const LINEAS: Linea[] = [
   {
@@ -91,6 +91,7 @@ export const LINEAS: Linea[] = [
     tamano: 230,
     color: "claro",
     sale: T.abre1,
+    empuje: 120,
     fin: true,
   },
   ...(
@@ -108,7 +109,8 @@ export const LINEAS: Linea[] = [
     fin,
     tamano: 168,
     color: "rojo" as const,
-    sale: T.abre2,
+    sale: T.abre2 + 0.12,
+    empuje: 900,
   })),
   {
     texto: "Después,",
@@ -117,7 +119,8 @@ export const LINEAS: Linea[] = [
     t: 19.24,
     tamano: 168,
     color: "claro",
-    sale: T.abre3,
+    sale: T.abre3 + 0.04,
+    empuje: 420,
   },
   {
     texto: "tu marca",
@@ -126,7 +129,8 @@ export const LINEAS: Linea[] = [
     t: 20.04,
     tamano: 168,
     color: "claro",
-    sale: T.abre3,
+    sale: T.abre3 + 0.04,
+    empuje: 420,
     fin: true,
   },
 ];
@@ -143,16 +147,14 @@ export const CAMARA: readonly Toma[] = [
   [6.48, B, 700, 1.14, 9],
   [6.74, B, 860, 1.14, 9],
   [7.16, B, 1040, 1.14, 9],
-  [T.gota2 + 0.34, PUNTO2[0], PUNTO2[1], 3, 10],
-  [T.abre2 + 0.04, ANALISIS[0], ANALISIS[1] - 40, 1.06, 11],
+  [T.abre2 + 0.04, ANALISIS[0], ANALISIS[1] - 40, 1.06, 9],
   [T.escribe, ANALISIS[0], ANALISIS[1] - 40, 1.12, 1.6],
   [T.crece + 0.02, ANALISIS[0], ANALISIS[1] - 20, 1.08, 9],
   [T.parte + 0.02, ANALISIS[0], ANALISIS[1] - 50, 1, 9],
   [T.salto2 + 0.02, CAMINO[0], CAMINO[1] + 20, 1, 17],
-  [T.zambulle2, PORTAL2[0], PORTAL2[1], 15, 9.5],
+  [T.encoge, CAMINO[0], CAMINO[1], 0.16, 10],
   [T.corte2, 20540, 500, 1.14, 9],
   [20.04, 20540, 640, 1.14, 9],
-  [T.gota3 + 0.3, PUNTO3[0], PUNTO3[1], 3, 11],
   [T.abre3 + 0.04, LISTA[0], LISTA[1] - 40, 1, 11],
   [T.elige, LISTA[0], LISTA[1] - 40, 1.06, 5],
   [T.aleja + 0.02, LOGO[0], LOGO[1] + 90, 0.86, 13],

@@ -13,9 +13,9 @@ import {
   mezclaTintes,
 } from "../liquid-glass/LienzoVidrio";
 import { SANS } from "../promo/fonts";
-import { dibujarContenido, dibujarFondo } from "./dibujos";
+import { PUNTO_FINAL, dibujarContenido, dibujarFondo } from "./dibujos";
 import { camaraEn, estadoEn } from "./fisica";
-import { FPS, PORTAL1, PORTAL2, SUBTITULOS, T } from "./tiempos";
+import { FPS, PORTAL1, SUBTITULOS, T } from "./tiempos";
 
 const ROJO_VIVO = [0.36, 0, 0, 0.62];
 const HUMO = [0.32, 0.15, 0.14, 0.5];
@@ -27,25 +27,36 @@ const tinteEn = mezclaTintes([
   [T.corte1 - 0.3, 0.69, 0.02, 0, 0.97],
   [T.abre2, 0.6, 0.02, 0, 0.72],
   [T.salto2 + 0.08, ...ROJO_VIVO],
-  [T.corte2, ...BLANCO],
-  [T.abre3, ...HUMO],
+  [T.corte2, ...HUMO],
   [T.aleja + 0.1, 0.72, 0.03, 0, 0.72],
 ]);
 
+const fija = {
+  extrapolateLeft: "clamp",
+  extrapolateRight: "clamp",
+} as const;
+const avance = (t: number, a: number, b: number) =>
+  interpolate(t, [a, b], [0, 1], fija);
 const portalEn: Escena["portalEn"] = (t) => {
-  const primero = t < T.corte1;
-  const [a, b] = primero ? [T.zambulle1, T.corte1] : [T.zambulle2, T.corte2];
-  const p = interpolate(t, [a + 0.04, b - 0.04], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const [x, y] = primero ? PORTAL1 : PORTAL2;
+  if (t < T.corte1) {
+    // El día vacío crece y lleva a la escena crema.
+    const p = avance(t, T.zambulle1 + 0.04, T.corte1 - 0.04);
+    return {
+      x: PORTAL1[0],
+      y: PORTAL1[1],
+      r: 36 * Math.min(1, p * 4) + 230 * p ** 3,
+      color: [1, 0.957, 0.925],
+    };
+  }
+  // Al revés: el negro se cierra alrededor del mapa hasta dejar un punto.
+  const [x, y, z] = camaraEn(t);
+  const p = avance(t, T.encoge, T.corte2 - 0.03);
+  const radio = PUNTO_FINAL + 1150 * (1 - p) ** 1.8;
   return {
     x,
     y,
-    r: t >= b ? 0 : 36 * Math.min(1, p * 4) + 230 * p ** 3,
-    // El día vacío lleva a la escena crema; el pin, a la negra.
-    color: primero ? [1, 0.957, 0.925] : [0.078, 0.008, 0.008],
+    r: p > 0 && t < T.corte2 ? -radio / z : 0,
+    color: [0.078, 0.008, 0.008],
   };
 };
 
@@ -59,11 +70,6 @@ const ESCENA: Escena = {
   dibujarFondo,
   dibujarContenido,
 };
-
-const fija = {
-  extrapolateLeft: "clamp",
-  extrapolateRight: "clamp",
-} as const;
 
 /** Cada palabra cae desde arriba con un rebote corto, igual que el texto de las escenas. */
 const Subtitulos: React.FC = () => {

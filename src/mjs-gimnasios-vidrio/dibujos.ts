@@ -17,7 +17,7 @@ import {
   tramo,
 } from "../liquid-glass/trazos";
 import { SANS } from "../promo/fonts";
-import { estadoEn } from "./fisica";
+import { camaraEn, estadoEn } from "./fisica";
 import {
   ANALISIS,
   BORDE1,
@@ -33,7 +33,6 @@ import {
   MARZO,
   PIN,
   PUNTO1,
-  PUNTO2,
   PUNTO3,
   T,
 } from "./tiempos";
@@ -42,6 +41,8 @@ const TAU = Math.PI * 2;
 const BLANCO = "#FFFFFF";
 /** Rojo del vidrio, para lo que va dibujado sobre blanco. */
 const TINTA = "#A30800";
+/** Radio en pantalla del punto en que termina el mapa. */
+export const PUNTO_FINAL = 28;
 const enCliente = typeof document !== "undefined";
 
 const [fondo, f] = enCliente
@@ -96,14 +97,16 @@ export const dibujarFondo = (
       );
   }
   if (acto === 1) {
-    luces(g, ANALISIS, PUNTO2, abre(T.abre2), "crema");
-    if (derecha > BORDE2)
-      region(g, [BORDE2, -4000, 4000, 9000], ROJO, () =>
+    luces(g, ANALISIS, ANALISIS, abre(T.abre2 + 0.2), "crema");
+    // Al encogerse el mapa, todo lo de alrededor es rojo.
+    const borde = t > T.encoge - 0.3 ? 9000 : BORDE2;
+    if (cy - 1100 / z < borde)
+      region(g, [4000, borde - 24000, 14000, 24000], ROJO, () =>
         luces(g, CAMINO, CAMINO, 1, "rojo"),
       );
   }
   if (acto === 2) {
-    luces(g, LISTA, PUNTO3, abre(T.abre3), "negro");
+    luces(g, LISTA, LISTA, abre(T.abre3 + 0.12), "negro");
     if (cy + 1200 / z > BORDE3)
       region(g, [14000, BORDE3, 14000, 9000], CREMA, () => {
         g.fillStyle = "#FFD3C4";
@@ -129,12 +132,40 @@ export const dibujarFondo = (
         g.fillText(
           letra,
           x0 + ancho(g, l.texto.slice(0, i + 1)) - ancho(g, letra),
-          l.y - 150 * (1 - p) - 120 * sale,
+          l.y - 150 * (1 - p) - l.empuje * sale,
         );
     });
     g.globalAlpha = 1;
   }
   g.letterSpacing = "0px";
+  // El mapa encogido queda como punto y salta a cerrar la frase "tu marca."
+  if (acto === 2 && t < T.abre3 + 0.4) {
+    const [x0, y0] = camaraEn(T.corte2);
+    const viaje = entre(
+      t,
+      T.corte2,
+      T.corte2 + 0.5,
+      Easing.out(Easing.back(1.6)),
+    );
+    const sale = entre(
+      t,
+      T.abre3 + 0.04,
+      T.abre3 + 0.36,
+      Easing.inOut(Easing.cubic),
+    );
+    g.globalAlpha = 1 - sale;
+    g.fillStyle = "#E0200F";
+    g.beginPath();
+    g.arc(
+      x0 + (PUNTO3[0] - x0) * viaje,
+      y0 + (PUNTO3[1] - y0) * viaje - 420 * sale,
+      PUNTO_FINAL / 1.14,
+      0,
+      TAU,
+    );
+    g.fill();
+    g.globalAlpha = 1;
+  }
   return fondo;
 };
 
@@ -462,7 +493,7 @@ export const dibujarContenido = (t: number) => {
   capa(0, tramo(t, T.abre2 + 0.16, T.crece + 0.12), 1, (g) => buscador(g, t));
   capa(0, tramo(t, T.crece + 0.14, T.salto2 + 0.12), 1, (g) => llegan(g, t));
   capa(1, tramo(t, T.parte + 0.12, T.salto2 + 0.12), 1, (g) => seVan(g, t));
-  capa(0, tramo(t, T.salto2 + 0.14, T.corte2), 1, (g) => mapa(g, t));
+  capa(0, tramo(t, T.salto2 + 0.14, T.corte2 - 0.06), 1, (g) => mapa(g, t));
 
   ["Tu gimnasio", "Otro gimnasio", "Otro gimnasio"].forEach((nombre, i) => {
     // Al achicarse la ventana, su contenido se achica igual.
