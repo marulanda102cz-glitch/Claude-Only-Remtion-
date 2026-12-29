@@ -4,8 +4,8 @@ import {
   GEAR,
   LOGO_BENDS,
   LOGO_PARTS,
+  bar,
   disc,
-  gear,
   lens,
   pin,
 } from "../mjs-marca/formas";
@@ -13,77 +13,74 @@ import { createMorph, type MorphState } from "../mjs-marca/kit/morph";
 import { circle, roundedRect } from "../mjs-marca/kit/shapes";
 import { M } from "./tiempos";
 
-export type SceneId = "enero" | "mapa" | "clientes" | "sistema" | "cierre";
+export type SceneId = "enero" | "camino" | "marca" | "cierre";
 
-export const CENTER = { x: 540, y: 1010 };
 export const PAGE = { w: 420, h: 450 };
-export const CORE_R = 104;
+export const DOT_R = 56;
 export const PIN = { x: 540, y: 960, r: 175, tip: 300, hole: 112 };
 export const LENS = { r: 200, len: 190, half: 34, glass: 164, rotation: -40 };
-/** Paradas de la lupa: cada una cae justo sobre un cliente que se está yendo. */
-export const STOPS = [
-  { x: 420, y: 860 },
-  { x: 660, y: 1105 },
-  { x: 420, y: 1350 },
-];
-export const HUB = { x: 540, y: 1100 };
+/** El camino al gimnasio: le falta un tramo, y por ahí se caen los clientes. */
+export const PATH = { y: 1230, h: 24, gap: [460, 640] as const, end: 1000 };
 /** El disco rueda por esta línea y el logo se para en ella. */
-export const FLOOR = HUB.y + GEAR.outer;
+export const FLOOR = 1100 + GEAR.outer;
 
-const lensPart = [lens(LENS.r, LENS.len, LENS.half)];
 const glass = {
-  scene: "clientes" as const,
-  parts: lensPart,
+  scene: "camino" as const,
+  parts: [lens(LENS.r, LENS.len, LENS.half)],
   rotation: LENS.rotation,
 };
+const gapMid = (PATH.gap[0] + PATH.gap[1]) / 2;
 
 const states: MorphState<SceneId>[] = [
   {
     id: "page",
     scene: "enero",
     parts: [roundedRect(PAGE.w, PAGE.h, 30)],
-    ...CENTER,
+    x: 540,
+    y: 1010,
     window: [0, 0],
   },
   {
     id: "question",
     scene: "enero",
-    parts: [circle(56)],
+    parts: [circle(DOT_R)],
     x: 540,
     y: 1330,
     window: M.question,
   },
   {
-    id: "core",
-    scene: "enero",
-    parts: [circle(CORE_R)],
-    ...CENTER,
-    window: M.core,
+    id: "lens",
+    ...glass,
+    from: [disc(DOT_R)],
+    x: 700,
+    y: 1090,
+    window: M.lens,
+  },
+  { id: "search", ...glass, x: 470, y: 1080, window: M.search },
+  { id: "entry", ...glass, x: 230, y: 1170, window: M.entry },
+  { id: "leak", ...glass, x: gapMid, y: 1250, window: M.leak },
+  {
+    id: "bridge",
+    scene: "camino",
+    parts: [bar(PATH.gap[1] - PATH.gap[0] + 8, PATH.h)],
+    x: gapMid,
+    y: PATH.y + PATH.h / 2,
+    rotation: -90,
+    window: M.bridge,
   },
   {
     id: "pin",
-    scene: "mapa",
-    from: [disc(CORE_R)],
+    scene: "marca",
     parts: [pin(PIN.r, PIN.tip)],
     x: PIN.x,
     y: PIN.y,
     window: M.pin,
   },
-  { id: "lens", ...glass, ...STOPS[0], window: M.lens },
-  { id: "lens2", ...glass, ...STOPS[1], window: M.lens2 },
-  { id: "lens3", ...glass, ...STOPS[2], window: M.lens3 },
-  {
-    id: "gear",
-    scene: "sistema",
-    parts: [gear(GEAR.teeth, GEAR.outer, GEAR.inner)],
-    ...HUB,
-    window: M.gear,
-  },
   {
     id: "plate",
     scene: "cierre",
     parts: [disc(DISC_R)],
-    x: HUB.x,
+    x: 540,
     y: FLOOR - DISC_R,
     window: M.roll,
   },
@@ -99,6 +96,6 @@ const states: MorphState<SceneId>[] = [
   },
 ];
 export const morph = createMorph<SceneId>(
-  ["enero", "mapa", "clientes", "sistema", "cierre"],
+  ["enero", "camino", "marca", "cierre"],
   states,
 );

@@ -1,7 +1,7 @@
 import { measureText } from "@remotion/layout-utils";
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { gearPath, lens, pin } from "../mjs-marca/formas";
+import { pin } from "../mjs-marca/formas";
 import {
   EASE_IN,
   EASE_OUT,
@@ -10,21 +10,10 @@ import {
   mix,
   popIn,
   ramp,
-  solid,
 } from "../mjs-marca/kit/anim";
 import { BG, FG } from "../mjs-marca/kit/config";
 import { FONT_BIG } from "../mjs-marca/kit/fonts";
-import {
-  CENTER,
-  CORE_R,
-  FLOOR,
-  HUB,
-  LENS,
-  PAGE,
-  PIN,
-  STOPS,
-  morph,
-} from "./estados";
+import { FLOOR, LENS, PAGE, PATH, PIN, morph } from "./estados";
 import { M, T } from "./tiempos";
 
 const BUST = "M -62 84 C -62 22 -34 4 0 4 C 34 4 62 22 62 84 Z";
@@ -58,8 +47,11 @@ const Person: React.FC<{ id: string; level: number }> = ({ id, level }) => (
 );
 
 /** Barra con discos, vista de frente. */
-const Barbell: React.FC<{ w: number }> = ({ w }) => (
-  <g fill={FG}>
+const Barbell: React.FC<{ w: number; color?: string }> = ({
+  w,
+  color = FG,
+}) => (
+  <g fill={color}>
     <rect x={-w / 2} y={-5} width={w} height={10} rx={5} />
     {[-1, 1].map((k) => (
       <g key={k}>
@@ -86,8 +78,6 @@ const MEMBERS: [number, number, number, boolean][] = [
 export const Enero: React.FC = () => {
   const frame = useCurrentFrame();
   const draw = ramp(frame, T.hook) * (1 - ramp(frame, T.hookOut, EASE_IN));
-  const away = solid(frame, T.split) * (1 - ramp(frame, T.join, EASE_IN));
-  const turn = ramp(frame, [T.split[0], T.join[1]]) * 180;
   return (
     <g>
       {MEMBERS.map(([x, y, at, lifts], i) => {
@@ -127,17 +117,6 @@ export const Enero: React.FC = () => {
           strokeDasharray={`${draw} 2`}
         />
       ) : null}
-      {away > 0
-        ? [-1, 1].map((side) => (
-            <g
-              key={side}
-              transform={`translate(${CENTER.x} ${CENTER.y}) rotate(${turn}) translate(${side * away * 270} 0)`}
-            >
-              <circle r={CORE_R} fill={FG} />
-              <Plate r={CORE_R} open={1} />
-            </g>
-          ))
-        : null}
     </g>
   );
 };
@@ -162,47 +141,6 @@ const Plate: React.FC<{ r: number; open: number }> = ({ r, open }) => (
   </g>
 );
 
-/** Calles en perspectiva plana. La punta del pin cae en el cruce. */
-const TIP = { x: PIN.x, y: PIN.y + PIN.tip };
-const ROADS: [number, number, number, number][] = [
-  [40, TIP.y, 1040, TIP.y],
-  [40, 1060, 1040, 1060],
-  [40, 1450, 1040, 1450],
-  [TIP.x, 860, TIP.x, 1540],
-  [250, 860, 170, 1540],
-  [830, 860, 910, 1540],
-];
-/** Por dónde llega cada cliente: recorre una calle, gira y termina en el pin. */
-const ROUTES: [number, number][][] = [
-  [
-    [60, TIP.y],
-    [TIP.x, TIP.y],
-  ],
-  [
-    [1020, TIP.y],
-    [TIP.x, TIP.y],
-  ],
-  [
-    [960, 1450],
-    [TIP.x, 1450],
-    [TIP.x, TIP.y],
-  ],
-  [
-    [120, 1450],
-    [TIP.x, 1450],
-    [TIP.x, TIP.y],
-  ],
-  [
-    [190, 1370],
-    [203, TIP.y],
-    [TIP.x, TIP.y],
-  ],
-  [
-    [890, 1370],
-    [877, TIP.y],
-    [TIP.x, TIP.y],
-  ],
-];
 const along = (pts: [number, number][], p: number) => {
   const len = pts
     .slice(1)
@@ -214,8 +152,177 @@ const along = (pts: [number, number][], p: number) => {
   return [mix(pts[i][0], pts[i + 1][0], t), mix(pts[i][1], pts[i + 1][1], t)];
 };
 
-export const Mapa: React.FC = () => {
+/** Quienes van camino al gimnasio. */
+const SPEED = 9;
+const WALKER = 0.62;
+const START = -70;
+const DOOR = 868;
+const [GAP_A, GAP_B] = PATH.gap;
+/** Frame en que sale cada uno. Cuando el camino queda completo, salen más seguidos. */
+const BORN = [
+  ...Array.from({ length: 13 }, (_, i) => 178 + i * 18),
+  ...Array.from({ length: 6 }, (_, i) => 420 + i * 10),
+];
+const Walker: React.FC<{ born: number; i: number }> = ({ born, i }) => {
   const frame = useCurrentFrame();
+  const x = START + (frame - born) * SPEED;
+  if (frame < born || x > DOOR) return null;
+  const atGap = born + (GAP_A + 10 - START) / SPEED;
+  // Sin el tramo, casi todos se caen; uno de cada cuatro alcanza a saltar.
+  const falls = atGap < M.bridge[1] - 2 && i % 4 !== 1;
+  const jumps = atGap < M.bridge[1] - 2 && !falls;
+  const t = Math.max(0, frame - atGap);
+  const hop = jumps
+    ? Math.sin(ramp(x, [GAP_A - 30, GAP_B + 30], (k) => k) * Math.PI) * 110
+    : 0;
+  const drop = falls ? 0.9 * t * t : 0;
+  if (drop > 900) return null;
+  const px = falls && t > 0 ? GAP_A + 10 + t * SPEED * 0.55 : x;
+  const step =
+    Math.abs(Math.sin((x / 58) * Math.PI)) * 9 * (t > 0 && falls ? 0 : 1);
+  const door = 1 - ramp(x, [DOOR - 50, DOOR]);
+  return (
+    <g
+      transform={`translate(${px} ${PATH.y - 2 - hop - step + drop}) rotate(${falls ? t * 5 : 0}) scale(${WALKER * door}) translate(0 -87)`}
+    >
+      <Person id={`va-${i}`} level={falls && t > 2 ? 0 : 1} />
+    </g>
+  );
+};
+
+/** El gimnasio: su fachada se va llenando desde el piso. */
+const Gym: React.FC<{ id: string }> = ({ id }) => {
+  const frame = useCurrentFrame();
+  const level = mix(0.12, 1, ramp(frame, T.fill));
+  const top = PATH.y - 260;
+  return (
+    <g transform={`translate(${DOOR + 12} 0)`}>
+      <clipPath id={id}>
+        <rect x={-130} y={PATH.y - 260 * level} width={260} height={270} />
+      </clipPath>
+      <rect
+        x={-115}
+        y={top}
+        width={230}
+        height={260}
+        fill={BG}
+        stroke={FG}
+        strokeWidth={8}
+      />
+      <rect
+        x={-115}
+        y={top}
+        width={230}
+        height={260}
+        fill={FG}
+        clipPath={`url(#${id})`}
+      />
+      <path
+        d={`M -46 ${PATH.y} V ${PATH.y - 126} H 46 V ${PATH.y} Z`}
+        fill={BG}
+        stroke={FG}
+        strokeWidth={8}
+      />
+      <rect
+        x={-140}
+        y={top - 84}
+        width={280}
+        height={96}
+        rx={12}
+        fill={FG}
+        stroke={BG}
+        strokeWidth={8}
+      />
+      <g transform={`translate(0 ${top - 36})`}>
+        <Barbell w={190} color={BG} />
+      </g>
+    </g>
+  );
+};
+
+const Road: React.FC<{ id: string }> = ({ id }) => (
+  <g>
+    <rect x={-90} y={PATH.y} width={GAP_A + 90} height={PATH.h} fill={FG} />
+    <rect
+      x={GAP_B}
+      y={PATH.y}
+      width={PATH.end - GAP_B + 40}
+      height={PATH.h}
+      fill={FG}
+    />
+    <Gym id={id} />
+    {BORN.map((born, i) => (
+      <Walker key={born} born={born} i={i} />
+    ))}
+  </g>
+);
+export const Camino: React.FC = () => <Road id="gym" />;
+
+/** Lo que se ve por el vidrio: lo mismo, más grande. En coordenadas de la escena. */
+export const Vidrio: React.FC = () => {
+  const frame = useCurrentFrame();
+  const open =
+    ramp(frame, [M.lens[1] - 8, M.lens[1] + 2]) *
+    (1 - ramp(frame, [M.bridge[0] - 6, M.bridge[0] + 2]));
+  if (open <= 0) return null;
+  const o = morph.objectAt(frame);
+  const x = o.x - morph.stageX("camino");
+  return (
+    <g>
+      <clipPath id="vidrio">
+        <circle cx={x} cy={o.y} r={LENS.glass * open} />
+      </clipPath>
+      <g clipPath="url(#vidrio)">
+        <rect x={x - 200} y={o.y - 200} width={400} height={400} fill={BG} />
+        <g
+          transform={`translate(${x} ${o.y}) scale(1.5) translate(${-x} ${-o.y})`}
+        >
+          <Road id="gym-lupa" />
+        </g>
+      </g>
+    </g>
+  );
+};
+
+/** Calles en perspectiva plana. La punta del pin cae en el cruce. */
+const TIP = { x: PIN.x, y: PIN.y + PIN.tip };
+const ROADS: [number, number, number, number][] = [
+  [40, TIP.y, 1040, TIP.y],
+  [40, 1060, 1040, 1060],
+  [40, 1450, 1040, 1450],
+  [TIP.x, 860, TIP.x, 1540],
+  [250, 860, 170, 1540],
+  [830, 860, 910, 1540],
+];
+/** Los gimnasios de al lado, cada uno en un cruce, y la ruta de ahí al tuyo. */
+const RIVALS: [number, number][][] = [
+  [
+    [226, 1060],
+    [203, TIP.y],
+    [TIP.x, TIP.y],
+  ],
+  [
+    [854, 1060],
+    [877, TIP.y],
+    [TIP.x, TIP.y],
+  ],
+  [
+    [181, 1450],
+    [TIP.x, 1450],
+    [TIP.x, TIP.y],
+  ],
+  [
+    [899, 1450],
+    [TIP.x, 1450],
+    [TIP.x, TIP.y],
+  ],
+];
+const RIVAL = { r: 56, tip: 100 };
+const rivalPath = pin(RIVAL.r, RIVAL.tip);
+
+export const Marca: React.FC = () => {
+  const frame = useCurrentFrame();
+  const fade = ramp(frame, [T.rivals, T.rivals + 12]);
   return (
     <g>
       {ROADS.map(([x1, y1, x2, y2], i) => (
@@ -230,15 +337,11 @@ export const Mapa: React.FC = () => {
           strokeLinecap="round"
         />
       ))}
-      {[0, 1, 2].map((i) => {
-        const p = ramp(
-          frame,
-          [M.pin[1] - 2 + i * 14, M.pin[1] + 30 + i * 14],
-          EASE_OUT,
-        );
+      {[T.brand, T.brand + 14, T.you].map((at) => {
+        const p = ramp(frame, [at, at + 32], EASE_OUT);
         return p > 0 && p < 1 ? (
           <circle
-            key={i}
+            key={at}
             cx={TIP.x}
             cy={TIP.y}
             r={p * 270}
@@ -248,206 +351,47 @@ export const Mapa: React.FC = () => {
           />
         ) : null;
       })}
-      {ROUTES.map((route, i) => {
-        const p = ramp(frame, [
-          T.customers + i * 4 - 12,
-          T.customers + 22 + i * 4,
-        ]);
-        const [x, y] = along(route, p);
-        const size =
-          popIn(frame, M.pin[0] + i * 3, 8) * (1 - ramp(p, [0.92, 1]));
-        return size > 0 ? (
-          <circle
-            key={i}
-            cx={x}
-            cy={y}
-            r={27 * size}
-            fill={FG}
-            stroke={BG}
-            strokeWidth={8}
-          />
-        ) : null;
-      })}
-    </g>
-  );
-};
-
-const PEOPLE = [0, 1, 2].flatMap((row) =>
-  [0, 1, 2, 3].map((col) => ({ x: 180 + col * 240, y: 860 + row * 245 })),
-);
-/** Cuánto queda de los que están por irse. */
-const LOW = 0.36;
-const leaving = PEOPLE.map(({ x, y }) =>
-  STOPS.findIndex((s) => s.x === x && s.y === y),
-);
-const Crowd: React.FC<{ id: string }> = ({ id }) => {
-  const frame = useCurrentFrame();
-  return PEOPLE.map(({ x, y }, i) => {
-    const k = leaving[i];
-    const level =
-      k < 0
-        ? 1
-        : 1 -
-          (1 - LOW) * ramp(frame, [T.drain[0] + k * 14, T.drain[1] + k * 12]);
-    return (
-      <g key={i} transform={`translate(${x} ${y + breathAt(frame, i) * 4})`}>
-        <Person id={`${id}-${i}`} level={level} />
-      </g>
-    );
-  });
-};
-export const Clientes: React.FC = () => <Crowd id="fila" />;
-/** Lo que se ve por el vidrio: lo mismo, más grande. En coordenadas de la escena. */
-export const Vidrio: React.FC = () => {
-  const frame = useCurrentFrame();
-  const open =
-    ramp(frame, [M.lens[1] - 8, M.lens[1] + 2]) *
-    (1 - ramp(frame, [M.gear[0] - 6, M.gear[0] + 3]));
-  if (open <= 0) return null;
-  const o = morph.objectAt(frame);
-  const x = o.x - morph.stageX("clientes");
-  return (
-    <g>
-      <clipPath id="vidrio">
-        <circle cx={x} cy={o.y} r={LENS.glass * open} />
-      </clipPath>
-      <g clipPath="url(#vidrio)">
-        <rect x={x - 200} y={o.y - 200} width={400} height={400} fill={BG} />
+      {RIVALS.map(([[x, y]], i) => (
         <g
-          transform={`translate(${x} ${o.y}) scale(1.7) translate(${-x} ${-o.y})`}
+          key={i}
+          transform={`translate(${x} ${y}) scale(${1 - fade * 0.4}) translate(0 ${-RIVAL.tip})`}
         >
-          <Crowd id="lupa" />
+          <path d={rivalPath} fill={BG} stroke={BG} strokeWidth={24} />
+          <path
+            d={rivalPath}
+            fill={BG}
+            stroke={FG}
+            strokeWidth={8}
+            strokeLinejoin="round"
+          />
+          <circle r={20} fill={BG} stroke={FG} strokeWidth={7} />
         </g>
-      </g>
-    </g>
-  );
-};
-
-/** El sistema les escribe a los que se estaban yendo, y vuelven a llenarse. */
-const SMALL_PERSON = 0.8;
-const CHATS = [265, 815, 120, 960];
-const Mensajes: React.FC = () => {
-  const frame = useCurrentFrame();
-  return (
-    <g>
-      {CHATS.map((x, i) => {
-        const at = T.message + i * 8;
-        const p = ramp(frame, [at, at + 13], EASE_OUT);
-        const back = ramp(frame, [at + 13, at + 27]);
-        const jump = ramp(
-          frame,
-          [T.jump + i * 3, T.jump + 16 + i * 3],
-          EASE_IN,
-        );
-        const hide = ramp(frame, [T.jump - 14, T.jump - 6], EASE_IN);
-        if (jump >= 1) return null;
-        const y = FLOOR - 4 - 87.5 * SMALL_PERSON;
-        return (
-          <g key={x}>
-            <g
-              transform={`translate(${x} ${y - jump * 1500}) scale(${SMALL_PERSON * (1 + bump(frame, at + 20, 12, 0.12))})`}
-            >
-              <Person id={`chat-${i}`} level={mix(LOW, 1, back)} />
-            </g>
-            {p > 0 && hide < 1 ? (
-              <g
-                transform={`translate(${mix(HUB.x, x, p)} ${mix(HUB.y, y - 122, p) - Math.sin(p * Math.PI) * 30}) scale(${p * (1 - hide)})`}
-              >
-                <path
-                  d="M -44 -30 H 44 A 14 14 0 0 1 58 -16 V 12 A 14 14 0 0 1 44 26 H 12 L 0 37 L -12 26 H -44 A 14 14 0 0 1 -58 12 V -16 A 14 14 0 0 1 -44 -30 Z"
-                  fill={FG}
-                  stroke={BG}
-                  strokeWidth={10}
-                  style={{ paintOrder: "stroke" }}
-                />
-                {[-24, 0, 24].map((dx) => (
-                  <circle key={dx} cx={dx} cy={-2} r={7} fill={BG} />
-                ))}
-              </g>
-            ) : null}
-          </g>
-        );
-      })}
-    </g>
-  );
-};
-
-/** Giro acumulado del engranaje central, en grados. */
-const SPEED = 2.6;
-export const spinAt = (frame: number) => {
-  const until = (T.brake[0] + T.brake[1]) / 2;
-  const a = Math.min(frame, T.brake[0]) - T.spinStart;
-  if (a <= 0) return 0;
-  // Frena suave: la velocidad baja de forma lineal dentro de la ventana.
-  const k = Math.min(
-    1,
-    Math.max(0, (frame - T.brake[0]) / (T.brake[1] - T.brake[0])),
-  );
-  const brake = (T.brake[1] - T.brake[0]) * (k - (k * k) / 2);
-  const total = (until - T.spinStart) * SPEED;
-  // Al volver a moverse llega justo a un múltiplo de 30: un diente queda arriba.
-  const target = Math.ceil((total + 40) / 30) * 30;
-  return (
-    (a + brake) * SPEED +
-    ramp(frame, [T.spinFast, M.roll[0] + 4]) * (target - total)
-  );
-};
-
-const SMALL = { teeth: 10, outer: 178, inner: 136 };
-const smallPath = gearPath(SMALL.teeth, SMALL.outer, SMALL.inner);
-const REACH = 189 + 157.5;
-/** Ángulo del engranaje pequeño para que sus dientes entren en los huecos del central. */
-const meshed = (angle: number, spin: number) => {
-  const phase = (angle + 90 - spin) / 30;
-  return angle + 180 + 90 - 36 * (0.5 - phase);
-};
-export const Sistema: React.FC = () => {
-  const frame = useCurrentFrame();
-  const spin = spinAt(frame);
-  const floor = ramp(frame, T.floorIn);
-  return (
-    <g>
-      {[
-        { angle: -146, icon: pin(34, 62), hole: 13, dy: -10, rot: 0, at: 540 },
-        {
-          angle: -34,
-          icon: lens(38, 38, 9),
-          hole: 26,
-          dy: -10,
-          rot: -40,
-          at: 592,
-        },
-      ].map(({ angle, icon, hole, dy, rot, at }) => {
-        const a = (angle * Math.PI) / 180;
-        return (
-          <g
-            key={angle}
-            transform={`translate(${HUB.x + Math.cos(a) * REACH} ${HUB.y + Math.sin(a) * REACH})`}
-          >
-            <path
-              d={smallPath}
+      ))}
+      {[0, 1].flatMap((lap) =>
+        RIVALS.map((route, i) => {
+          const at = T.choose + i * 4 + lap * 13;
+          const p = ramp(frame, [at, at + 32]);
+          const [x, y] = along(route, p);
+          const size = 1 - ramp(p, [0.93, 1]);
+          const wait = lap === 0 ? -34 : 34;
+          return size > 0 ? (
+            <circle
+              key={`${lap}-${i}`}
+              cx={x + wait * (1 - ramp(p, [0, 0.12]))}
+              cy={y}
+              r={25 * size}
               fill={FG}
-              transform={`rotate(${meshed(angle, spin)})`}
+              stroke={BG}
+              strokeWidth={8}
             />
-            <circle r={86} fill={BG} />
-            <g
-              transform={`translate(0 ${dy}) rotate(${rot}) scale(${1 + bump(frame, at)})`}
-            >
-              <path d={icon} fill={FG} />
-              <circle r={hole} fill={BG} />
-            </g>
-          </g>
-        );
-      })}
-      {floor > 0 ? (
-        <rect x={60} y={FLOOR} width={1300 * floor} height={8} fill={FG} />
-      ) : null}
-      <Mensajes />
+          ) : null;
+        }),
+      )}
     </g>
   );
 };
 
-/** Los clientes que saltaron llegan y se quedan encima del logo. */
+/** Los clientes llegan y se quedan encima del logo. */
 const SEATS = [276, 437, 643, 780];
 const SEATED = 0.62;
 export const Cierre: React.FC<{ top: number }> = ({ top }) => {
@@ -548,21 +492,14 @@ export const Detalles: React.FC = () => {
   const frame = useCurrentFrame();
   const page = 1 - ramp(frame, [M.question[0] - 7, M.question[0]], EASE_IN);
   const flip = ramp(frame, T.flip, EASE_IN);
-  const plate =
-    popIn(frame, M.core[1] - 4, 9) *
-    (1 - ramp(frame, [M.pin[0] - 5, M.pin[0]], EASE_IN));
-  const hole = popIn(frame, M.pin[1] - 6, 10);
-  const gym =
-    popIn(frame, M.pin[1], 10) *
-    (1 - ramp(frame, [M.lens[0] - 6, M.lens[0]], EASE_IN));
-  const glass = ramp(frame, M.lens);
-  const hub = ramp(frame, M.gear);
+  const glass =
+    ramp(frame, M.lens) * (1 - ramp(frame, [M.bridge[0], M.bridge[0] + 9]));
+  const closing = 1 - ramp(frame, [M.roll[0] - 5, M.roll[0] + 2], EASE_IN);
+  const hole = popIn(frame, M.pin[1] - 6, 10) * closing;
+  const gym = popIn(frame, T.brand, 10) * closing;
   const wheel =
-    ramp(frame, [M.roll[0] + 6, M.roll[0] + 20]) *
-    (1 - ramp(frame, [M.logo[0] - 8, M.logo[0] - 1]));
-  const holeR =
-    mix(mix(PIN.hole * hole, LENS.glass, glass), 62, hub) *
-    (1 - ramp(frame, [M.roll[0], M.roll[0] + 12]));
+    ramp(frame, [M.roll[0] + 10, M.roll[1] - 2]) *
+    (1 - ramp(frame, [M.logo[0] - 7, M.logo[0] - 1]));
   const rings = [-110, 110].map((x) => (
     <rect
       key={x}
@@ -613,13 +550,13 @@ export const Detalles: React.FC = () => {
           {flip > 0 ? null : rings}
         </g>
       ) : null}
-      {plate > 0 ? <Plate r={CORE_R} open={plate} /> : null}
-      {frame > M.pin[1] - 8 && holeR > 0 ? (
-        <circle r={holeR} fill={BG} />
+      {frame > M.lens[1] - 8 && glass > 0 ? (
+        <circle r={LENS.glass * glass} fill={BG} />
       ) : null}
+      {hole > 0 ? <circle r={PIN.hole * hole} fill={BG} /> : null}
       {gym > 0 ? (
         <g
-          transform={`scale(${gym * (1 + bump(frame, 356, 14, 0.14))}) rotate(-20)`}
+          transform={`scale(${gym * (1 + bump(frame, T.you, 14, 0.2))}) rotate(-20)`}
         >
           <Barbell w={176} />
         </g>

@@ -2,16 +2,7 @@ import { measureText } from "@remotion/layout-utils";
 import { Audio } from "@remotion/media";
 import React from "react";
 import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
-import {
-  Cierre,
-  Clientes,
-  Detalles,
-  Mapa,
-  Sistema,
-  Enero,
-  Vidrio,
-  spinAt,
-} from "./Escenas";
+import { Camino, Cierre, Detalles, Enero, Marca, Vidrio } from "./Escenas";
 import { FLOOR, morph, type SceneId } from "./estados";
 import { LOGO_CAP } from "../mjs-marca/formas";
 import { EASE_OUT, bump, glide, ramp } from "../mjs-marca/kit/anim";
@@ -29,16 +20,20 @@ const Stage: React.FC<{ scene: SceneId; children: React.ReactNode }> = ({
   return <g transform={`translate(${x} 0)`}>{children}</g>;
 };
 
-/** El objeto protagonista: vive los 870 frames y nunca se desmonta. */
+/** El objeto protagonista: vive los 900 frames y nunca se desmonta. */
 const Objeto: React.FC = () => {
   const frame = useCurrentFrame();
   const o = morph.objectAt(frame);
-  // Rueda sin patinar: 330° son casi exactamente un cuadro de recorrido.
-  const spin =
-    frame < M.logo[0] ? spinAt(frame) + glide(frame, M.roll) * 330 : 0;
+  // Rueda mientras se vuelve disco; al llegar ya no se nota el ángulo.
+  const spin = frame < M.logo[0] ? glide(frame, M.roll) * 360 : 0;
+  // El tramo del camino encaja sin costuras: ahí no lleva borde.
+  const border =
+    18 *
+    (1 -
+      ramp(frame, [M.bridge[1] - 4, M.bridge[1]]) +
+      ramp(frame, [M.pin[0], M.pin[0] + 4]));
   const scale =
-    o.scale *
-    (1 + bump(frame, T.join[1] - 3, 14, 0.16) + bump(frame, 4, 14, 0.03));
+    o.scale * (1 + bump(frame, T.you, 16, 0.1) + bump(frame, 4, 14, 0.03));
   return (
     <g
       transform={`translate(${o.x} ${o.y}) rotate(${o.rotation + spin}) scale(${scale})`}
@@ -49,7 +44,7 @@ const Objeto: React.FC = () => {
           d={d}
           fill={BG}
           stroke={BG}
-          strokeWidth={18}
+          strokeWidth={border}
           strokeLinejoin="round"
         />
       ))}
@@ -117,17 +112,14 @@ export const MJSGimnasios: React.FC = () => {
             <Stage scene="enero">
               <Enero />
             </Stage>
-            <Stage scene="mapa">
-              <Mapa />
+            <Stage scene="camino">
+              <Camino />
             </Stage>
-            <Stage scene="clientes">
-              <Clientes />
-            </Stage>
-            <Stage scene="sistema">
-              <Sistema />
+            <Stage scene="marca">
+              <Marca />
             </Stage>
             <Objeto />
-            <Stage scene="clientes">
+            <Stage scene="camino">
               <Vidrio />
             </Stage>
             <Stage scene="cierre">
@@ -143,7 +135,7 @@ export const MJSGimnasios: React.FC = () => {
             max={100}
           />
           <Linea
-            text="Marketing, inteligencia y sistemas para gimnasios"
+            text="Análisis, marca y posicionamiento para gimnasios"
             at={T.services}
             y={1518}
             font={FONT_SMALL}

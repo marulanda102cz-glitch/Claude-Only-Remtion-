@@ -33,6 +33,15 @@ export const lens = (r: number, len: number, half: number) =>
     ...arcUp(r, Math.asin(half / r)),
   ]);
 
+/** Barra vertical de largo `len` y ancho `w`. */
+export const bar = (len: number, w: number) =>
+  mirrored([
+    [0, len / 2],
+    [w / 2, len / 2],
+    [w / 2, -len / 2],
+    [0, -len / 2],
+  ]);
+
 /** Megáfono: angosto a la izquierda, abierto a la derecha. Mismo orden de puntos que roundedRect. */
 export const horn = (w: number, small: number, big: number, r: number) => {
   const c: Pt[] = [
