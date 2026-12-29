@@ -1,4 +1,16 @@
-import { DURATION, ESCENAS, HEIGHT, SALTOS, WIDTH } from "./tiempos";
+import {
+  CAMARA,
+  CAMARA_CORTE,
+  DURATION,
+  ENERO,
+  GOTA,
+  LOGO,
+  MARZO,
+  PUNTO1,
+  PUNTO2,
+  SERVICIOS,
+  T,
+} from "./tiempos";
 
 /**
  * Física de las ventanas. Se simula completa una sola vez, así que cada frame es
@@ -12,7 +24,7 @@ import { DURATION, ESCENAS, HEIGHT, SALTOS, WIDTH } from "./tiempos";
 export const REBOTE = {
   /** Qué tan rápido llega y cuánto se pasa (menos amortiguación, más rebote). */
   viaje: { ritmo: 13, amortigua: 0.56 },
-  tamano: { ritmo: 15, amortigua: 0.42 },
+  tamano: { ritmo: 14, amortigua: 0.42 },
   /** El temblor de gelatina. */
   estiron: { ritmo: 23, amortigua: 0.2, fuerza: 0.000085, max: 0.28 },
   panza: { ritmo: 19, amortigua: 0.22, fuerza: 0.017, max: 78 },
@@ -30,36 +42,47 @@ export type Estado = {
   lx: number;
   ly: number;
 };
-/** [x, y, ancho, alto] dentro de la pantalla de su escena. */
-type Caja = readonly [number, number, number, number];
 
-type Ventana = {
-  /** Una caja por escena. */
-  cajas: readonly [Caja, Caja, Caja, Caja];
-  /** Retraso de salida por salto, para que no vayan todas pegadas. */
-  retraso: readonly [number, number, number];
-};
-
-const GRANDE: Caja = [540, 850, 800, 860];
-const ICONO: Caja = [540, 850, 540, 540];
+/** [desde, x, y, ancho, alto, impulso]. Con impulso, retrocede un poco antes de salir. */
+type Clave = readonly [number, number, number, number, number, boolean?];
 
 /**
- * Las tres primeras viajan una encima de otra y se ven como una sola ventana,
- * hasta que en la escena 3 se separan. La cuarta es la pastilla de abajo.
+ * Las cuatro viajan una encima de otra y se ven como una sola gota, hasta que se
+ * separan: la pastilla sale de la ventana grande y los servicios salen del punto.
  */
-export const VENTANAS: Ventana[] = [
-  { cajas: [GRANDE, GRANDE, [540, 900, 860, 280], ICONO], retraso: [0, 0, 0.05] },
-  { cajas: [GRANDE, GRANDE, [540, 530, 860, 280], ICONO], retraso: [0, 0.07, 0.1] },
-  { cajas: [GRANDE, GRANDE, [540, 1270, 860, 280], ICONO], retraso: [0, 0, 0] },
-  {
-    cajas: [
-      [540, 1430, 400, 132],
-      [540, 1430, 400, 132],
-      [540, 1270, 300, 132],
-      [540, 1270, 400, 132],
-    ],
-    retraso: [0.09, 0, 0.16],
-  },
+const ventana = (
+  pastilla: boolean,
+  servicio: readonly [number, number],
+  [r1, r2, r3]: readonly [number, number, number],
+): Clave[] => {
+  const caja = (c: readonly [number, number]) =>
+    pastilla
+      ? ([c[0], c[1] + 585, 400, 136] as const)
+      : ([c[0], c[1], 800, 860] as const);
+  return [
+    [T.gota1, ...PUNTO1, GOTA, GOTA],
+    // La pastilla espera dentro de la ventana y se despega cuando ya abrió.
+    ...(pastilla
+      ? ([[T.abre1, ENERO[0], ENERO[1] + 150, 300, 136]] as Clave[])
+      : []),
+    [T.abre1 + (pastilla ? 0.22 : 0), ...caja(ENERO)],
+    [T.salto + (pastilla ? 0.09 : 0), ...caja(MARZO), true],
+    [T.gota2, ...PUNTO2, GOTA, GOTA],
+    [T.abre2 + r1, SERVICIOS[0], SERVICIOS[1] + servicio[0], servicio[1], 290],
+    pastilla
+      ? [T.aleja + r2, LOGO[0], LOGO[1] + 100, 420, 150, true]
+      : [T.aleja + r2, LOGO[0], LOGO[1], 740, 740, true],
+    ...(pastilla
+      ? ([[T.aleja + r3, LOGO[0], LOGO[1] + 570, 520, 168]] as Clave[])
+      : []),
+  ];
+};
+
+const CLAVES: Clave[][] = [
+  ventana(false, [0, 860], [0, 0.05, 0]),
+  ventana(false, [-375, 860], [0.05, 0.1, 0]),
+  ventana(false, [375, 860], [0.1, 0, 0]),
+  ventana(true, [375, 600], [0.1, 0, 0.42]),
 ];
 
 const PASOS = 960;
@@ -71,41 +94,47 @@ const suave = (p: number) => {
 };
 const tope = (v: number, max: number) => max * Math.tanh(v / max);
 
-const simular = ({ cajas, retraso }: Ventana, i: number): Float32Array => {
+const simular = (claves: Clave[]): Float32Array => {
   const out = new Float32Array((N + 1) * 8);
-  const mundo = cajas.map(([x, y, w, h], e) => [
-    x + ESCENAS[e][0] * WIDTH,
-    y + ESCENAS[e][1] * HEIGHT,
-    w,
-    h,
-  ]);
-  // Arranca ya en vuelo: el primer cuadro se ve en plena acción.
-  const pos = [mundo[0][0] - 250, mundo[0][1] - 560, 620, 620];
-  const vel = [1900, 5200, 0, 0];
-  if (i === 3) {
-    pos[2] = 300;
-    pos[3] = 132;
-  }
-  const def = [0.12, 0, 0, -40];
+  // Cada gota espera arriba, fuera de cuadro, y cae como el punto de la frase.
+  const arriba1 = [PUNTO1[0], -1700, GOTA, GOTA];
+  const arriba2 = [PUNTO2[0], -1700, GOTA, GOTA];
+  const pos = [...arriba1];
+  const vel = [0, 0, 0, 0];
+  const def = [0, 0, 0, 0];
   const dv = [0, 0, 0, 0];
   const { viaje, tamano, estiron, panza } = REBOTE;
+  let cortado = false;
 
   for (let n = 0; n <= N; n++) {
     const t = n * DT;
+    if (!cortado && t >= T.corte) {
+      cortado = true;
+      for (let k = 0; k < 4; k++) {
+        pos[k] = arriba2[k];
+        vel[k] = def[k] = dv[k] = 0;
+      }
+    }
     out.set([pos[0], pos[1], pos[2], pos[3], ...def], n * 8);
+    const base = cortado ? arriba2 : arriba1;
     for (let k = 0; k < 4; k++) {
-      let meta = mundo[0][k];
-      SALTOS.forEach((s, e) => {
-        const de = mundo[e][k];
-        const a = mundo[e + 1][k];
-        const t0 = s + retraso[e];
-        // Coge impulso hacia atrás y sale.
-        const impulso = k < 2 ? suave((t - t0 + 0.2) / 0.16) * (1 - suave((t - t0) / 0.06)) : 0;
-        meta += (a - de) * suave((t - t0) / 0.13) - Math.sign(Math.round((a - de) / 500)) * 70 * impulso;
-      });
+      let meta = base[k];
+      let de = base[k];
+      for (const c of claves) {
+        if (cortado !== c[0] > T.corte) continue;
+        const a = c[k + 1] as number;
+        const impulso =
+          c[5] && k < 2
+            ? suave((t - c[0] + 0.2) / 0.16) * (1 - suave((t - c[0]) / 0.06))
+            : 0;
+        const dir = Math.abs(a - de) > 500 ? Math.sign(a - de) : 0;
+        meta += (a - de) * suave((t - c[0]) / 0.13) - dir * 80 * impulso;
+        de = a;
+      }
       const r = k < 2 ? viaje : tamano;
-      const acc = r.ritmo ** 2 * (meta - pos[k]) - 2 * r.amortigua * r.ritmo * vel[k];
-      vel[k] += acc * DT;
+      vel[k] +=
+        (r.ritmo ** 2 * (meta - pos[k]) - 2 * r.amortigua * r.ritmo * vel[k]) *
+        DT;
       pos[k] += vel[k] * DT;
     }
     const [vx, vy] = vel;
@@ -119,46 +148,60 @@ const simular = ({ cajas, retraso }: Ventana, i: number): Float32Array => {
     ];
     for (let k = 0; k < 4; k++) {
       const r = k < 2 ? estiron : panza;
-      dv[k] += (r.ritmo ** 2 * (metas[k] - def[k]) - 2 * r.amortigua * r.ritmo * dv[k]) * DT;
+      dv[k] +=
+        (r.ritmo ** 2 * (metas[k] - def[k]) -
+          2 * r.amortigua * r.ritmo * dv[k]) *
+        DT;
       def[k] += dv[k] * DT;
     }
   }
   return out;
 };
 
-const pistas = VENTANAS.map(simular);
+const pistas = CLAVES.map(simular);
 
-export const estadoEn = (ventana: number, t: number): Estado => {
+export const estadoEn = (i: number, t: number): Estado => {
   const n = Math.min(N, Math.max(0, Math.round(t * PASOS))) * 8;
-  const [x, y, w, h, a, b, lx, ly] = pistas[ventana].subarray(n, n + 8);
+  const [x, y, w, h, a, b, lx, ly] = pistas[i].subarray(n, n + 8);
   return { x, y, w, h, a, b, lx, ly };
 };
 
 /** Cámara: frena sin rebotar, para que el rebote sea solo del vidrio. */
 const camara = (() => {
-  const out = new Float32Array((N + 1) * 2);
-  const p = [0, 0];
-  const v = [0, 0];
+  const out = new Float32Array((N + 1) * 3);
+  const [, x0, y0, z0] = CAMARA[0];
+  const p = [x0, y0 - 150, Math.log(z0)];
+  const v = [0, 0, 0];
+  let cortado = false;
   for (let n = 0; n <= N; n++) {
     const t = n * DT;
-    out.set(p, n * 2);
-    for (let k = 0; k < 2; k++) {
-      let meta = 0;
-      SALTOS.forEach((s, e) => {
-        meta +=
-          (ESCENAS[e + 1][k] - ESCENAS[e][k]) *
-          (k ? HEIGHT : WIDTH) *
-          suave((t - s - 0.02) / 0.16);
-      });
-      v[k] += (17 ** 2 * (meta - p[k]) - 2 * 17 * v[k]) * DT;
+    if (!cortado && t >= T.corte) {
+      cortado = true;
+      p[0] = CAMARA_CORTE[0];
+      p[1] = CAMARA_CORTE[1];
+      p[2] = Math.log(CAMARA_CORTE[2]);
+      v.fill(0);
+      v[2] = 2.5;
+    }
+    out.set(p, n * 3);
+    const c = [...CAMARA].reverse().find((k) => t >= k[0]) ?? CAMARA[0];
+    const metas = [c[1], c[2], Math.log(c[3])];
+    for (let k = 0; k < 3; k++) {
+      v[k] += (c[4] ** 2 * (metas[k] - p[k]) - 2 * c[4] * v[k]) * DT;
       p[k] += v[k] * DT;
     }
   }
   return out;
 })();
 
-export const camaraEn = (t: number): [number, number] => {
-  const n = Math.min(N, Math.max(0, Math.round(t * PASOS))) * 2;
+/** [x, y, acercamiento] del centro de la pantalla. */
+export const camaraEn = (t: number): [number, number, number] => {
+  const n = Math.min(N, Math.max(0, Math.round(t * PASOS))) * 3;
+  const z = Math.exp(camara[n + 2]);
   // Deriva lenta: el fondo nunca se queda quieto y el vidrio lo va doblando.
-  return [camara[n] + Math.sin(t * 1.1) * 14, camara[n + 1] + Math.cos(t * 0.9) * 18];
+  return [
+    camara[n] + (Math.sin(t * 1.1) * 12) / z,
+    camara[n + 1] + (Math.cos(t * 0.9) * 16) / z,
+    z,
+  ];
 };
