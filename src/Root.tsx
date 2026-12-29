@@ -1,5 +1,7 @@
 import { Composition } from "remotion";
 import { MyComposition } from "./Composition";
+import { LiquidGlass } from "./liquid-glass/LiquidGlass";
+import * as glass from "./liquid-glass/tiempos";
 import { MSJPromo, calculateMSJMetadata } from "./msj-promo/MSJPromo";
 import * as msj from "./msj-promo/timing";
 import { FPS, HEIGHT, WIDTH } from "./promo/config";
@@ -25,6 +27,14 @@ export const RemotionRoot: React.FC = () => {
         height={msj.HEIGHT}
         defaultProps={{ hasVoice: false }}
         calculateMetadata={calculateMSJMetadata}
+      />
+      <Composition
+        id="LiquidGlass"
+        component={LiquidGlass}
+        durationInFrames={glass.FRAMES}
+        fps={glass.FPS}
+        width={glass.WIDTH}
+        height={glass.HEIGHT}
       />
       <MyComposition />
     </>
