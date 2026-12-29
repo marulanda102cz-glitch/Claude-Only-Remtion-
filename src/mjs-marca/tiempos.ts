@@ -58,7 +58,16 @@ export const SUBTITLES: Subtitle[] = [
   { from: 659, to: 717, lines: ["Somos MJS."] },
 ];
 
-/** Efectos de sonido: [frame, tipo, volumen]. Los lee scripts/make-mjs-marca-audio.mjs. */
+/** Tramos sin batería y golpe final, en segundos. */
+export const MUSIC = {
+  breaks: [
+    [3.5, 6.5],
+    [18.5, 20],
+  ],
+  end: 22.5,
+};
+
+/** Efectos de sonido: [frame, tipo, volumen]. Los lee scripts/make-mjs-audio.mjs. */
 export const CUES: [number, "pop" | "whoosh" | "tick" | "thud", number][] = [
   [8, "pop", 0.8],
   [30, "whoosh", 0.5],

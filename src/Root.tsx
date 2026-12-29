@@ -2,6 +2,8 @@ import { Composition } from "remotion";
 import { MyComposition } from "./Composition";
 import { MSJPromo, calculateMSJMetadata } from "./msj-promo/MSJPromo";
 import * as msj from "./msj-promo/timing";
+import { MJSGimnasios } from "./mjs-gimnasios/MJSGimnasios";
+import { DURATION as GIMNASIOS_FRAMES } from "./mjs-gimnasios/tiempos";
 import { MJSMarca } from "./mjs-marca/MJSMarca";
 import { DURATION as MARCA_FRAMES } from "./mjs-marca/tiempos";
 import { FPS, HEIGHT, WIDTH } from "./promo/config";
@@ -32,6 +34,14 @@ export const RemotionRoot: React.FC = () => {
         id="MJSMarca"
         component={MJSMarca}
         durationInFrames={MARCA_FRAMES}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="MJSGimnasios"
+        component={MJSGimnasios}
+        durationInFrames={GIMNASIOS_FRAMES}
         fps={30}
         width={1080}
         height={1920}

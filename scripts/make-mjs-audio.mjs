@@ -1,16 +1,15 @@
-/** Sintetiza la música y los efectos de MJSMarca. Sin samples ni licencias. Uso: node scripts/make-mjs-marca-audio.mjs */
+/** Sintetiza la música y los efectos de un video de MJS. Sin samples ni licencias. Uso: node scripts/make-mjs-audio.mjs mjs-marca | mjs-gimnasios */
 import { execFileSync } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CUES, DURATION } from "../src/mjs-marca/tiempos.ts";
+
+const video = process.argv[2] ?? "mjs-marca";
+const { CUES, DURATION, MUSIC } = await import(`../src/${video}/tiempos.ts`);
 
 const SR = 44100;
 const N = Math.round((DURATION / 30) * SR);
-const OUT = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "../public/mjs-marca",
-);
+const OUT = join(dirname(fileURLToPath(import.meta.url)), "../public", video);
 const TAU = Math.PI * 2;
 let seed = 11;
 const noise = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 31 - 1;
@@ -117,8 +116,8 @@ const CH = [
   [48, 55, 60, 64],
   [43, 55, 59, 62],
 ];
-const END = 22.5;
-const drums = (t) => (t < 3.5 || (t >= 6.5 && t < 18.5) || t >= 20) && t < END;
+const END = MUSIC.end;
+const drums = (t) => t < END && !MUSIC.breaks.some(([a, b]) => t >= a && t < b);
 for (let b = 0; b < END / BEAT; b++) {
   const t = b * BEAT;
   const [root, ...n] = CH[Math.floor(b / 4) % 4];
@@ -126,7 +125,7 @@ for (let b = 0; b < END / BEAT; b++) {
   if (drums(t)) {
     kick(t);
     hat(t + BEAT / 2, 0.3);
-    if (t >= 6.5) {
+    if (t >= MUSIC.breaks[0][1]) {
       hat(t + BEAT / 4, 0.1);
       hat(t + (BEAT * 3) / 4, 0.12);
       if (b % 2) clap(t);
@@ -146,7 +145,7 @@ clap(END);
 bass(END, 36);
 pad(END, [48, 55, 60, 64, 67], 5.2);
 [60, 64, 67, 72, 76].forEach((m, i) => pluck(END + i * 0.06, m, 0.16));
-[24.5, 25, 25.5, 26].forEach((t, i) => pluck(t, [72, 76, 79, 84][i], 0.12));
+[2, 2.5, 3, 3.5].forEach((t, i) => pluck(END + t, [72, 76, 79, 84][i], 0.12));
 
 const duck = new Float32Array(N).fill(1);
 for (const k of kicks)
@@ -232,4 +231,4 @@ for (const [name, bus] of [
   ]);
   rmSync(raw);
 }
-console.log("Listo: public/mjs-marca/musica.mp3 y efectos.mp3");
+console.log(`Listo: public/${video}/musica.mp3 y efectos.mp3`);

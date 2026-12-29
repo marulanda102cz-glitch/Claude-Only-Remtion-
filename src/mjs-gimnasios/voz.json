@@ -1,0 +1,83 @@
+{
+  "origen": {
+    "voz": "Andrés Vargas (ElevenLabs)",
+    "voice_id": "2u74tRTxgueHr7BSFG8j",
+    "modelo": "eleven_v4",
+    "flujo": "fmL0UVmOFBObe1M108ul"
+  },
+  "duracion": 29,
+  "salida": "public/mjs-gimnasios/voz.mp3",
+  "tomas": { "original": "assets/voz/mjs-gimnasios.mp3" },
+  "cortes": [
+    {
+      "toma": "original",
+      "de": 0.0,
+      "a": 2.65,
+      "en": 0.1,
+      "texto": "Enero: tu gimnasio, lleno."
+    },
+    {
+      "toma": "original",
+      "de": 2.85,
+      "a": 4.95,
+      "en": 3.0,
+      "texto": "Marzo: ya no vienen."
+    },
+    {
+      "toma": "original",
+      "de": 5.22,
+      "a": 6.8,
+      "en": 5.5,
+      "texto": "¿Sabes por qué se fueron?"
+    },
+    {
+      "toma": "original",
+      "de": 7.35,
+      "a": 9.8,
+      "en": 7.5,
+      "texto": "En MJS juntamos tres cosas."
+    },
+    {
+      "toma": "original",
+      "de": 9.96,
+      "a": 12.5,
+      "en": 10.4,
+      "texto": "Marketing, para que lleguen a tu gimnasio."
+    },
+    {
+      "toma": "original",
+      "de": 12.7,
+      "a": 15.5,
+      "en": 13.3,
+      "texto": "Inteligencia, para ver quién está por irse."
+    },
+    {
+      "toma": "original",
+      "de": 15.63,
+      "a": 18.0,
+      "en": 16.5,
+      "texto": "Y sistemas, para escribirles a tiempo."
+    },
+    {
+      "toma": "original",
+      "de": 18.6,
+      "a": 21.8,
+      "en": 19.5,
+      "texto": "Primero entendemos. Después movemos."
+    },
+    {
+      "toma": "original",
+      "de": 21.9,
+      "a": 23.5,
+      "en": 23.0,
+      "texto": "Somos MJS."
+    },
+    {
+      "toma": "original",
+      "de": 23.54,
+      "a": 25.2,
+      "en": 25.1,
+      "texto": "Que lleguen y se queden."
+    }
+  ]
+}
