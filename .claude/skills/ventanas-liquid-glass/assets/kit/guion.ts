@@ -25,6 +25,8 @@ export type Corte = {
   t: number;
   /** Donde aparece la cámara: [x, y, acercamiento]. */
   camara: readonly [number, number, number];
+  /** Con qué ritmo sigue acercándose al aparecer. 2.5 si no se pone; 0 tras un portal que cierra. */
+  empuje?: number;
   /** Donde esperan las ventanas, una por ventana: [x, y, ancho, alto]. */
   ventanas: readonly (readonly [number, number, number, number])[];
 };
@@ -39,6 +41,11 @@ export type Portal = {
   radio: number;
   /** El mismo color del fondo de la escena siguiente, de 0 a 1. */
   color: readonly [number, number, number];
+  /**
+   * Al revés: el color cubre todo menos un círculo que se cierra sobre el centro de la
+   * pantalla hasta quedar en `radio` (en píxeles de pantalla). `x` e `y` no se usan.
+   */
+  cierra?: boolean;
 };
 
 /** Todo en segundos y en píxeles de un solo mundo por donde viaja la cámara. */

@@ -114,6 +114,12 @@ const crearPintor = (canvas: HTMLCanvasElement, guion: Guion) => {
       1,
       Math.max(0, (t - a.desde - 0.04) / (a.corte - a.desde - 0.08)),
     );
+    if (a.cierra) {
+      const [x, y, z] = camaraEn(t);
+      const r = a.radio + 0.6 * HEIGHT * (1 - p) ** 1.8;
+      // Radio negativo: el color va por fuera del círculo.
+      return p > 0 ? { ...a, x, y, r: -r / z } : null;
+    }
     return { ...a, r: a.radio * Math.min(1, p * 4) + 230 * p ** 3 };
   };
 
