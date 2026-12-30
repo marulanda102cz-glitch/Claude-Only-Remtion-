@@ -48,13 +48,14 @@ export type Linea = {
   fin?: boolean;
 };
 
-/** Texto solo: cada letra cae con rebote. `sale` (0 a 1) lo despide hacia arriba al abrirse la ventana. */
+/** Texto solo: cada letra cae con rebote. `sale` (0 a 1) lo despide hacia arriba, `sube` píxeles. */
 export const cascada = (
   g: Ctx,
   t: number,
   lineas: readonly Linea[],
   size = 168,
   sale = 0,
+  sube = 120,
 ) => {
   if (sale >= 1) return;
   g.save();
@@ -75,7 +76,7 @@ export const cascada = (
         g.fillText(
           letra,
           x0 + ancho(l.texto.slice(0, i + 1)) - ancho(letra),
-          l.y - 0.9 * size * (1 - p) - 120 * sale,
+          l.y - 0.9 * size * (1 - p) - sube * sale,
         );
     });
   }
