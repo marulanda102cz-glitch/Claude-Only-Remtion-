@@ -84,10 +84,11 @@ void main(){
   vec3 c = cam + pasoCam*azar;
   float z = c.z;
   vec2 p = (vec2(gl_FragCoord.x, res.y-gl_FragCoord.y) - res*.5)/z + c.xy;
-  float dp = length(p-portal.xy) - portal.z;
-  if(portal.z > 0. && dp < -1.){ o = vec4(portalColor*peso, peso); return; }
+  // Radio negativo: el color cubre todo menos el círculo.
+  float dp = (length(p-portal.xy) - abs(portal.z))*sign(portal.z);
+  if(portal.z != 0. && dp < -1.){ o = vec4(portalColor*peso, peso); return; }
   float d = campo(p);
-  if(d > 260.){ o = vec4(fondo(p,0.)*peso, peso); return; }
+  if(d > 260. && portal.z == 0.){ o = vec4(fondo(p,0.)*peso, peso); return; }
   vec2 e = vec2(1.5/z,0.);
   vec2 g = vec2(campo(p+e.xy)-campo(p-e.xy), campo(p+e.yx)-campo(p-e.yx))*z/3.;
   float lg = max(length(g),.35);
@@ -110,9 +111,13 @@ void main(){
     float dobla = 1.9*banda*curva;
     float turbio = mix(1.5, 27., smoothstep(0.,1.,t));
     vec3 v;
-    v.r = empanado(p-n*dobla*.86, turbio).r;
-    v.g = empanado(p-n*dobla, turbio).g;
-    v.b = empanado(p-n*dobla*1.16, turbio).b;
+    // Lejos del filo no hay separación de colores: basta mirar una vez.
+    if(dobla < 1.) v = empanado(p-n*dobla, turbio);
+    else {
+      v.r = empanado(p-n*dobla*.86, turbio).r;
+      v.g = empanado(p-n*dobla, turbio).g;
+      v.b = empanado(p-n*dobla*1.16, turbio).b;
+    }
     v = mix(v, tinte.rgb, tinte.a*mix(mix(.45,1.,smoothstep(.75,.95,tinte.a)),1.,t));
     // Color más vivo, para que el tinte no se vea grisáceo.
     v = max(vec3(0.), mix(vec3(dot(v,vec3(.3,.59,.11))), v, 1.28));
@@ -134,6 +139,6 @@ void main(){
     }
     col = mix(col, clamp(v,0.,1.), mascara);
   }
-  if(portal.z > 0.) col = mix(col, portalColor, smoothstep(.8,-.8,dp*z));
+  if(portal.z != 0.) col = mix(col, portalColor, smoothstep(.8,-.8,dp*z));
   o = vec4(col*peso, peso);
 }`;

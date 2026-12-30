@@ -1,0 +1,76 @@
+{
+  "origen": {
+    "voz": "Andrés Vargas (ElevenLabs)",
+    "voice_id": "2u74tRTxgueHr7BSFG8j",
+    "modelo": "eleven_v4",
+    "flujo": "fmL0UVmOFBObe1M108ul"
+  },
+  "duracion": 28,
+  "salida": "public/mjs-marca/voz.mp3",
+  "tomas": { "original": "assets/voz/mjs-marca.mp3" },
+  "cortes": [
+    {
+      "toma": "original",
+      "de": 0.0,
+      "a": 3.2,
+      "en": 0.1,
+      "texto": "Publicas. Pautas. Haces promociones."
+    },
+    {
+      "toma": "original",
+      "de": 3.4,
+      "a": 5.6,
+      "en": 3.5,
+      "texto": "¿Y qué de todo eso está funcionando?"
+    },
+    {
+      "toma": "original",
+      "de": 6.25,
+      "a": 8.7,
+      "en": 6.6,
+      "texto": "En MJS juntamos tres cosas."
+    },
+    {
+      "toma": "original",
+      "de": 8.95,
+      "a": 10.95,
+      "en": 9.35,
+      "texto": "Marketing, para que te encuentren."
+    },
+    {
+      "toma": "original",
+      "de": 11.15,
+      "a": 13.95,
+      "en": 12.0,
+      "texto": "Inteligencia, para entender a tus clientes."
+    },
+    {
+      "toma": "original",
+      "de": 14.1,
+      "a": 16.9,
+      "en": 15.2,
+      "texto": "Y sistemas, para que todo trabaje junto."
+    },
+    {
+      "toma": "original",
+      "de": 17.2,
+      "a": 20.3,
+      "en": 18.4,
+      "texto": "Primero entendemos. Después movemos."
+    },
+    {
+      "toma": "original",
+      "de": 20.5,
+      "a": 22.1,
+      "en": 21.9,
+      "texto": "Somos MJS."
+    },
+    {
+      "toma": "original",
+      "de": 22.3,
+      "a": 24.1,
+      "en": 23.9,
+      "texto": "Que lleguen y se queden."
+    }
+  ]
+}

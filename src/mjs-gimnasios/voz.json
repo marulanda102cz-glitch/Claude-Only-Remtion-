@@ -1,0 +1,83 @@
+{
+  "origen": {
+    "voz": "Andrés Vargas (ElevenLabs)",
+    "voice_id": "2u74tRTxgueHr7BSFG8j",
+    "modelo": "eleven_v4",
+    "flujo": "fmL0UVmOFBObe1M108ul"
+  },
+  "duracion": 30,
+  "salida": "public/mjs-gimnasios/voz.mp3",
+  "tomas": { "original": "assets/voz/mjs-gimnasios-oferta.mp3" },
+  "cortes": [
+    {
+      "toma": "original",
+      "de": 0.0,
+      "a": 2.6,
+      "en": 0.1,
+      "texto": "Enero: tu gimnasio, lleno."
+    },
+    {
+      "toma": "original",
+      "de": 2.83,
+      "a": 4.9,
+      "en": 3.0,
+      "texto": "Marzo: ya no vienen."
+    },
+    {
+      "toma": "original",
+      "de": 5.14,
+      "a": 6.2,
+      "en": 5.2,
+      "texto": "¿Se te van?"
+    },
+    {
+      "toma": "original",
+      "de": 6.42,
+      "a": 8.0,
+      "en": 6.5,
+      "texto": "¿O ni siquiera llegan?"
+    },
+    {
+      "toma": "original",
+      "de": 8.42,
+      "a": 11.3,
+      "en": 8.5,
+      "texto": "En MJS buscamos la raíz del problema."
+    },
+    {
+      "toma": "original",
+      "de": 11.39,
+      "a": 14.85,
+      "en": 11.5,
+      "texto": "Analizamos cómo llegan tus clientes y por qué se van."
+    },
+    {
+      "toma": "original",
+      "de": 14.87,
+      "a": 18.9,
+      "en": 15.1,
+      "texto": "Y cambiamos el camino: cómo los atraes y cómo los mantienes."
+    },
+    {
+      "toma": "original",
+      "de": 18.91,
+      "a": 24.0,
+      "en": 19.3,
+      "texto": "Después, tu marca: para que te elijan a ti, y no al gimnasio de al lado."
+    },
+    {
+      "toma": "original",
+      "de": 24.07,
+      "a": 25.7,
+      "en": 24.5,
+      "texto": "Somos MJS."
+    },
+    {
+      "toma": "original",
+      "de": 25.73,
+      "a": 27.45,
+      "en": 26.4,
+      "texto": "Que lleguen y se queden."
+    }
+  ]
+}
