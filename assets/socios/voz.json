@@ -1,0 +1,27 @@
+{
+  "duracion": 45.5,
+  "salida": "public/socios/voz.mp3",
+  "origen": "ElevenLabs, flujo HuJOtAUZWWeuTyQ0rtvb, voz 2u74tRTxgueHr7BSFG8j (Andrés Vargas), eleven_v4",
+  "tomas": { "original": "assets/socios/voz-toma2.mp3" },
+  "cortes": [
+    { "toma": "original", "de": 0.0, "a": 3.08, "en": 0.0, "texto": "Sofía venía al gimnasio cuatro veces por semana." },
+    { "toma": "original", "de": 3.5, "a": 5.0, "en": 3.5, "texto": "Después, dos." },
+    { "toma": "original", "de": 5.42, "a": 7.0, "en": 5.5, "texto": "Después, ninguna." },
+    { "toma": "original", "de": 7.82, "a": 9.1, "en": 8.0, "texto": "Pero seguía pagando." },
+    { "toma": "original", "de": 9.5, "a": 10.97, "en": 9.75, "texto": "Por eso nadie lo notó." },
+    { "toma": "original", "de": 11.58, "a": 14.05, "en": 12.1, "texto": "Hasta que un día, el cobro no pasó." },
+    { "toma": "original", "de": 14.63, "a": 16.77, "en": 15.6, "texto": "En MJS lo buscamos antes." },
+    { "toma": "original", "de": 16.93, "a": 19.75, "en": 18.0, "texto": "Quién paga y lleva catorce días sin venir." },
+    { "toma": "original", "de": 20.08, "a": 21.2, "en": 21.7, "texto": "¿Nadie le escribió?" },
+    { "toma": "original", "de": 21.44, "a": 22.75, "en": 23.2, "texto": "¿Se le complicó la semana?" },
+    { "toma": "original", "de": 23.02, "a": 24.25, "en": 24.9, "texto": "¿Le falló la tarjeta?" },
+    { "toma": "original", "de": 24.54, "a": 26.9, "en": 26.6, "texto": "Encontramos la causa y actuamos ahí." },
+    { "toma": "original", "de": 27.14, "a": 28.33, "en": 29.3, "texto": "Un mensaje a tiempo." },
+    { "toma": "original", "de": 28.58, "a": 30.42, "en": 30.9, "texto": "Una pausa en vez de una baja." },
+    { "toma": "original", "de": 30.68, "a": 32.42, "en": 33.1, "texto": "Un pago fácil de arreglar." },
+    { "toma": "original", "de": 32.7, "a": 35.07, "en": 35.7, "texto": "Para que Sofía vuelva antes de irse." },
+    { "toma": "original", "de": 35.4, "a": 36.9, "en": 38.9, "texto": "Somos MJS." },
+    { "toma": "original", "de": 37.03, "a": 39.2, "en": 40.6, "texto": "Que tus socios lleguen y se queden." },
+    { "toma": "original", "de": 39.41, "a": 40.2, "en": 43.0, "texto": "Síguenos." }
+  ]
+}
