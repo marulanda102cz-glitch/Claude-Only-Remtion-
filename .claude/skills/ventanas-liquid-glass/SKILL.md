@@ -11,6 +11,16 @@ Mira primero `references/*.jpg`. El video completo que salió de aquí está en 
 
 Aquí el vidrio **sí** tiembla. La regla de `movimiento-y-rebotes` ("sólido, nunca gelatinoso") vale para objetos y personajes, no para estas ventanas.
 
+## Lo que pidió Snow
+
+Estas son sus indicaciones de edición. Valen para todos los videos con este estilo.
+
+1. Ventanas de vidrio como las de Apple, que **rebotan** cuando se mueven rápido entre transiciones.
+2. **Acercamientos y alejamientos** para introducir la siguiente escena.
+3. En las escenas de solo texto, minimalistas, el texto cae **de arriba hacia abajo en escalonado y la cámara lo sigue**.
+4. Una forma **redondeada**, no un cuadrado literal, se expande y se convierte en una interfaz con información.
+5. **No repetir la misma transición.** En un video usó tres veces el acercamiento a la gota y pidió variar. Cada cambio de escena lleva una distinta (ver "Transiciones").
+
 ## 1. Escribe el recorrido
 
 | Escena | Qué se lee o se ve | Cómo se pasa a la siguiente |
@@ -19,8 +29,24 @@ Aquí el vidrio **sí** tiembla. La regla de `movimiento-y-rebotes` ("sólido, n
 | Interfaz | Una idea: calendario, barras, lista corta | Latigazo de cámara, o zambullida por un círculo |
 | Cierre | Logo en forma de ícono y una pastilla | La cámara se aleja |
 
-- Varía el paso entre escenas. No uses dos veces seguidas el mismo.
+- Elige para cada paso una fila distinta de "Transiciones" y anótala en el recorrido antes de programar. Ninguna se usa dos veces en el video, aunque cambien los colores o el contenido.
 - Lo que muestre cada ventana tiene que ser cierto para el negocio. No inventes cifras ni servicios.
+
+### Transiciones
+
+| Transición | Cómo se ve | Cómo se hace |
+|---|---|---|
+| Gota | Cae como punto final, la cámara se acerca y se abre en ventana | "Gota a interfaz" y "Acercamiento", abajo |
+| Latigazo de lado | Ventana y cámara salen disparadas a la derecha | "Latigazo", abajo |
+| Latigazo hacia arriba | Igual, pero la escena siguiente está encima | Escenas a 2100 px en vertical, con el cambio de fondo a mitad de camino |
+| Zambullida | La cámara entra por un círculo que llena la pantalla | "Zambullida", abajo |
+| Sube y empuja | La ventana llega desde abajo y saca el texto por arriba | `inicio` unos 1900 px más abajo; `cascada` con `sube` de 900 y `sale` 0,12 s después de la clave |
+| Se encoge a un punto | La cámara se aleja y la escena termina siendo el punto de la frase siguiente | Portal con `cierra`, `radio` 28 y corte 0,42 s después; cámara a 0,16 con ritmo 10. Tras el corte, `empuje: 0` y un círculo del mismo tamaño que salta a su lugar |
+| Entran por los costados | Las tarjetas llegan una por cada lado y frenan rebotando | Esperan a 1500 px a cada lado; claves con 0,07 s de diferencia |
+| Crece o se parte | La misma ventana se agranda, o se separa en dos | Otra clave con más alto; dos ventanas juntas que toman lugares distintos |
+| Caída al cierre | Todas bajan y se funden en el logo | Escena 2400 px más abajo, claves con `impulso` y cámara con ritmo 13 |
+
+Un ejemplo con todas está en `src/mjs-gimnasios-vidrio/`, si el repo lo tiene.
 
 ## 2. Copia el kit
 
@@ -72,7 +98,7 @@ node <esta-skill>/scripts/hoja.mjs <Composición> hoja.png 8 <frames…>
 TRAMOS=/tmp/tramos node <esta-skill>/scripts/exportar.mjs <Composición> <total de frames> video.mp4 public/<video>/audio.mp3
 ```
 
-En la hoja mira el frame 0, cinco puntos de cada transición y cada escena ya quieta. Revisa que nada se corte a los lados, que el corte quede tapado y que el texto se lea.
+Antes de exportar, recorre los cambios de escena uno por uno y confirma que ninguno se parece a otro. En la hoja mira el frame 0, cinco puntos de cada transición y cada escena ya quieta. Revisa que nada se corte a los lados, que el corte quede tapado y que el texto se lea.
 
 En la nube no hay GPU: 14 segundos tardan unos 15 minutos. Corre la exportación en segundo plano. Si se corta, repite el mismo comando y retoma; si cambiaste el video, usa otra carpeta en `TRAMOS`. En un computador normal, `npx remotion render <Composición> --gl=angle` basta.
 
@@ -83,6 +109,7 @@ En la nube no hay GPU: 14 segundos tardan unos 15 minutos. Corre la exportación
 | Pantalla negra o error de WebGL2 | Falta la opción de gráficos | `--gl=angle`, o `--gl=swangle` sin GPU |
 | Asoma una gota antes de tiempo | Espera muy cerca y la cámara está alejada | Ponla más arriba en `inicio` y en `cortes`: y de -1700 |
 | Se asoma la escena vecina | Escenas muy juntas | Sepáralas más de una pantalla |
+| Al encogerse se ve otra escena alrededor | La cámara se aleja mucho | Durante ese paso pinta todo el fondo del color de la escena que se va |
 | La ventana se dobla sobre sí misma | Va muy rápido para su tamaño | Baja `panza.max` |
 | El texto se corta a los lados | Bloque más ancho que la pantalla | A 1,14 de acercamiento caben unos 940 px |
 | Colores lavados en el celular | Video exportado en rango completo | Usa `exportar.mjs`, que lo convierte |

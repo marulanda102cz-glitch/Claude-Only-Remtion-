@@ -125,7 +125,7 @@ export const crearFisica = ({
       const [x, y, z] = cortes[tramo - 1].camara;
       p.splice(0, 3, x, y, Math.log(z));
       // Sale con impulso, para que el acercamiento se sienta continuo.
-      v.splice(0, 3, 0, 0, 2.5);
+      v.splice(0, 3, 0, 0, cortes[tramo - 1].empuje ?? 2.5);
     }
     cam.set(p, n * 3);
     let c = camara[0];
